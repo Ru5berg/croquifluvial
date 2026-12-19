@@ -1085,14 +1085,18 @@
         </button>
       </div>
 
-      <div class="space-y-2 text-left">
-        <label class="block text-xs font-bold text-slate-300">2. Digite a Chave Serial de Ativação:</label>
-        <input id="serialActivationInput" type="text" placeholder="EX: CRF-XXXX-XXXX-XXXX"
-               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-center font-mono text-sm font-black uppercase tracking-wider text-white focus:outline-none focus:border-emerald-500" />
-        <p id="activationErrorMsg" class="hidden text-xs font-bold text-rose-400 text-center"></p>
-        <button type="button" onclick="activateLicenseFromInput()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-black text-white shadow-lg cursor-pointer">
-          🔓 ATIVAR LICENÇA AGORA
-        </button>
+      <div class="space-y-2 text-left bg-slate-950 border border-slate-800 rounded-xl p-3">
+        <div class="text-sm font-bold text-emerald-300">
+          🔒 Autorização pelo administrador
+        </div>
+        <p class="text-xs text-slate-300">
+          Este aparelho precisa ser autorizado pelo administrador
+          utilizando seu código exclusivo.
+        </p>
+        <p class="text-xs text-slate-400">
+          Depois da autorização, conecte-se à internet para receber
+          a liberação da licença.
+        </p>
       </div>
 
       <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
@@ -1127,14 +1131,17 @@
         </div>
       </div>
 
-      <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-300">Inserir Nova Chave Serial (30, 60, 90, 120 dias ou Vitalício):</label>
-        <input id="clientModalSerialInput" type="text" placeholder="Cole aqui a nova chave CRF-XXXX-XXXX-XXXX"
-               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-center font-mono text-xs font-black uppercase text-white" />
-        <p id="clientModalErrorMsg" class="hidden text-xs font-bold text-rose-400"></p>
-        <button onclick="applyNewSerialFromClientModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white cursor-pointer">
-          ✅ ATUALIZAR / ALTERAR LICENÇA AGORA
-        </button>
+         <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+        <div class="text-xs font-bold text-emerald-300">
+          🔒 Autorização pelo administrador
+        </div>
+        <p class="text-xs text-slate-300">
+          Sua licença será liberada ou renovada diretamente pelo administrador,
+          utilizando o código exclusivo deste aparelho.
+        </p>
+        <p class="text-xs text-slate-400">
+          Após a autorização, conecte-se à internet para sincronizar a licença.
+        </p>
       </div>
       <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
         <span class="text-[10px] text-slate-500">Licença vinculada exclusivamente a este dispositivo</span>
@@ -1155,24 +1162,42 @@
         <button onclick="closeAdminLicenseModal()" class="text-slate-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
       </div>
 
-      <!-- Passo 1: Senha Mestra -->
-      <div id="adminAuthStep" class="space-y-2.5 py-2">
-        <label class="block text-xs font-bold text-slate-300">Digite a Senha Mestra do Administrador:</label>
-        <div class="relative flex items-center">
-          <input id="adminMasterPwdInput" type="password" placeholder="Senha mestra..."
-                 onkeydown="if(event.key==='Enter') verifyAdminMasterPwd()"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-3 pr-10 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-500" />
-          <button type="button" onclick="togglePasswordVisibility('adminMasterPwdInput', this)" title="Mostrar / Ocultar Senha"
-                  class="absolute right-2 px-1.5 py-1 text-base text-slate-400 hover:text-amber-300 cursor-pointer">
-            👁️
-          </button>
-        </div>
-        <p id="adminAuthError" class="hidden text-xs font-bold text-rose-400">Senha mestra incorreta!</p>
-        <button onclick="verifyAdminMasterPwd()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
-          Entrar no Painel Admin
+      <!-- Etapa 2: autenticação Google do administrador -->
+      <div id="adminAuthStep" class="space-y-2.5 py-3">
+        <p class="text-xs text-slate-300">A entrada administrativa agora é feita pela conta Google autorizada.</p>
+        <p class="text-xs font-bold text-amber-300">Conta permitida: ruaberg@gmail.com</p>
+        <p id="adminAuthError" class="hidden text-xs font-bold text-rose-400"></p>
+        <button type="button" onclick="signInAdminGoogle()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
+          Entrar com Google
         </button>
       </div>
 
+      <div id="adminV2Step" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950 border border-emerald-800 p-3">
+          <div><div class="text-[10px] text-slate-400">Administrador autenticado</div><div id="adminV2Email" class="text-xs font-bold text-emerald-300"></div></div>
+          <button type="button" onclick="signOutAdminGoogle()" class="px-2 py-1 rounded bg-slate-700 text-[10px] font-bold text-white">Sair</button>
+        </div>
+        <div class="rounded-xl bg-slate-950 border border-sky-800 p-3 space-y-2">
+          <b class="text-xs text-sky-300">Cadastrar ou renovar aparelho</b>
+          <label class="block text-[10px] font-bold text-slate-400">UID do Firebase do aparelho</label>
+          <input id="adminV2TargetUid" type="text" autocomplete="off" placeholder="Cole aqui o UID informado pelo aparelho" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 font-mono text-[11px] text-amber-300" />
+          <label class="block text-[10px] font-bold text-slate-400">Nome do cliente / embarcação</label>
+          <input id="adminV2TargetName" type="text" autocomplete="off" placeholder="Ex.: Nome do cliente ou barco" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+          <label class="block text-[10px] font-bold text-slate-400">Prazo a acrescentar</label>
+          <select id="adminV2Duration" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white">
+            <option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">365 dias</option><option value="lifetime">Vitalícia</option>
+          </select>
+          <button type="button" onclick="saveAdminV2License()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white">Salvar / renovar licença</button>
+          <p id="adminV2SaveMessage" class="hidden text-[10px] font-bold"></p>
+        </div>
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between"><b class="text-xs text-sky-300">Licenças no Firebase</b><button type="button" onclick="loadAdminV2Licenses()" class="text-[10px] text-amber-300">Atualizar</button></div>
+          <div id="adminV2LicenseList" class="space-y-2 text-xs text-slate-300">Aguardando autenticação...</div>
+        </div>
+        <p class="text-[10px] text-emerald-200">As licenÃ§as sÃ£o verificadas pelo Firebase. O bloqueio, a validade e o cadastro sÃ£o controlados pelo UID. O aparelho utiliza o cache local quando estiver offline.</p>
+      </div>
+
+      <!-- Painel legado preservado apenas para referência; não é aberto pela autenticação V2. -->
       <!-- Passo 2: Gerador & Agenda -->
       <div id="adminGeneratorStep" class="hidden space-y-3">
         <div id="adminCurrentDeviceStatus" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300"></div>
@@ -1574,6 +1599,222 @@
     Ação concluída!
   </div>
 
+  <!-- NOVA BASE DE LICENCIAMENTO FIREBASE (fase de integração; ainda não conectada à interface antiga) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, connectAuthEmulator, signInAnonymously, GoogleAuthProvider, signInWithRedirect,
+      getRedirectResult, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      collection, getDocs, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const CROQUI_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDD_e-0I0kF-_EtViQ7TXqwvnGxycLQGz8",
+      authDomain: "croquifluvial-pro.firebaseapp.com",
+      projectId: "croquifluvial-pro",
+      storageBucket: "croquifluvial-pro.firebasestorage.app",
+      messagingSenderId: "395341438292",
+      appId: "1:395341438292:web:2d164d32f1664a397abcc1"
+    };
+    const CROQUI_ADMIN_EMAIL = "ruaberg@gmail.com";
+    const CROQUI_LICENSE_CACHE_KEY = "croqui_fluvial_license_v2_cache";
+    const CROQUI_DEVICE_APP_NAME = "croqui-device-v2";
+    const CROQUI_ADMIN_APP_NAME = "croqui-admin-v2";
+
+const CROQUI_USE_FIREBASE_EMULATOR =
+  location.hostname === "127.0.0.1" ||
+  location.hostname === "localhost";
+
+    let deviceAuth, deviceDb, adminAuth, adminDb;
+    let deviceLicenseUnsubscribe = null;
+    let adminListUnsubscribe = null;
+    let currentDeviceUser = null;
+    let currentAdminUser = null;
+
+    function appByName(name) {
+      return getApps().find(app => app.name === name) || initializeApp(CROQUI_FIREBASE_CONFIG, name);
+    }
+    function cacheLicense(uid, data) {
+      try {
+        localStorage.setItem(CROQUI_LICENSE_CACHE_KEY, JSON.stringify({ uid, data, cachedAt: Date.now() }));
+      } catch (e) { console.warn("Não foi possível guardar o cache da licença:", e); }
+    }
+    function getCachedLicense(uid) {
+      try {
+        const item = JSON.parse(localStorage.getItem(CROQUI_LICENSE_CACHE_KEY) || "null");
+        return item && item.uid === uid ? item : null;
+      } catch (_) { return null; }
+    }
+    function assertAdmin() {
+      if (!currentAdminUser || currentAdminUser.email !== CROQUI_ADMIN_EMAIL || !currentAdminUser.emailVerified) {
+        throw new Error("Acesso administrativo não autorizado. Entre com a conta Google autorizada.");
+      }
+      return currentAdminUser;
+    }
+
+    function waitForExistingAuthUser(auth) {
+      if (auth.currentUser) return Promise.resolve(auth.currentUser);
+      return new Promise(resolve => {
+        let unsubscribe = null;
+        const timeout = setTimeout(() => { if (unsubscribe) unsubscribe(); resolve(auth.currentUser || null); }, 8000);
+        unsubscribe = onAuthStateChanged(auth, user => {
+          clearTimeout(timeout);
+          if (unsubscribe) unsubscribe();
+          resolve(user || null);
+        }, () => {
+          clearTimeout(timeout);
+          if (unsubscribe) unsubscribe();
+          resolve(null);
+        });
+      });
+    }
+
+    async function startDeviceIdentity() {
+      // Aguarda o Firebase restaurar a sessão persistida antes de tentar criar outra identidade.
+      // Isso mantém o mesmo UID ao reabrir o navegador e permite reconhecer o cache offline.
+      currentDeviceUser = await waitForExistingAuthUser(deviceAuth);
+      if (!currentDeviceUser) {
+        if (!navigator.onLine) throw new Error("Sem internet e sem identidade Firebase salva neste navegador.");
+        const cred = await signInAnonymously(deviceAuth);
+        currentDeviceUser = cred.user;
+      }
+      const uid = currentDeviceUser.uid;
+
+      // Entrega primeiro a licença em cache: a abertura offline não depende da escrita de presença.
+      const cached = getCachedLicense(uid);
+      if (cached) {
+        window.dispatchEvent(new CustomEvent("croqui-license-v2-offline", { detail: { uid, cached } }));
+      }
+
+      if (deviceLicenseUnsubscribe) deviceLicenseUnsubscribe();
+      const licenseRef = doc(deviceDb, "licenses", uid);
+      deviceLicenseUnsubscribe = onSnapshot(licenseRef, snap => {
+        if (snap.exists()) {
+          const data = { ...snap.data(), deviceUid: uid };
+          cacheLicense(uid, data);
+          window.dispatchEvent(new CustomEvent("croqui-license-v2-updated", { detail: { uid, data, source: "cloud" } }));
+        } else {
+          cacheLicense(uid, null);
+          window.dispatchEvent(new CustomEvent("croqui-license-v2-updated", { detail: { uid, data: null, source: "cloud" } }));
+        }
+      }, error => {
+        console.warn("Consulta da licença na nuvem indisponível; usando cache local quando houver.", error);
+        window.dispatchEvent(new CustomEvent("croqui-license-v2-offline", { detail: { uid, cached: getCachedLicense(uid) } }));
+      });
+
+      // Presença é apenas informativa; falha de rede não pode impedir a abertura do app.
+      const deviceRef = doc(deviceDb, "devices", uid);
+      const deviceData = {
+        deviceUid: uid,
+        lastSeenAt: new Date().toLocaleString("pt-BR"),
+        lastSeenTs: Date.now(),
+        userAgentShort: /Android/i.test(navigator.userAgent) ? "Android" : /iPhone|iPad/i.test(navigator.userAgent) ? "iOS" : "PC/Navegador"
+      };
+      setDoc(deviceRef, { ...deviceData, createdAt: serverTimestamp() }, { merge: true })
+        .catch(error => console.warn("Presença do aparelho não sincronizada agora:", error));
+      return { uid, cached };
+    }
+
+    async function startAdminAuth() {
+      const app = appByName(CROQUI_ADMIN_APP_NAME);
+      adminAuth = getAuth(app);
+      adminDb = getFirestore(app);
+
+if (CROQUI_USE_FIREBASE_EMULATOR) {
+  connectAuthEmulator(adminAuth, "http://127.0.0.1:9099");
+  connectFirestoreEmulator(adminDb, "127.0.0.1", 8080);
+}
+
+      try {
+        const result = await getRedirectResult(adminAuth);
+        if (result?.user) currentAdminUser = result.user;
+      } catch (error) {
+        console.warn("Resultado do acesso Google:", error);
+        throw error;
+      }
+      onAuthStateChanged(adminAuth, user => {
+        currentAdminUser = user && user.email === CROQUI_ADMIN_EMAIL && user.emailVerified ? user : null;
+        window.dispatchEvent(new CustomEvent("croqui-admin-auth-changed", {
+          detail: { authorized: Boolean(currentAdminUser), email: currentAdminUser?.email || null }
+        }));
+        if (user && !currentAdminUser) signOut(adminAuth).catch(() => {});
+      });
+    }
+
+    const deviceApp = appByName(CROQUI_DEVICE_APP_NAME);
+    deviceAuth = getAuth(deviceApp);
+    deviceDb = getFirestore(deviceApp);
+
+if (CROQUI_USE_FIREBASE_EMULATOR) {
+  connectAuthEmulator(deviceAuth, "http://127.0.0.1:9099");
+  connectFirestoreEmulator(deviceDb, "127.0.0.1", 8080);
+}
+window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
+      window.dispatchEvent(new CustomEvent("croqui-device-identity-ready", { detail: info }));
+      return info;
+    }).catch(error => {
+      console.warn("Identificação Firebase do aparelho indisponível:", error);
+      window.dispatchEvent(new CustomEvent("croqui-device-identity-error", { detail: { message: error.message } }));
+      throw error;
+    });
+    startAdminAuth().catch(error => console.warn("Inicialização do administrador:", error));
+
+    window.croquiLicenseV2 = {
+      getDeviceUid: () => currentDeviceUser?.uid || null,
+      getAdminEmail: () => currentAdminUser?.email || null,
+      getCachedLicense: () => currentDeviceUser ? getCachedLicense(currentDeviceUser.uid) : null,
+      async refreshDeviceHeartbeat() {
+        if (!currentDeviceUser) throw new Error("Identidade do aparelho ainda não foi criada.");
+        const uid = currentDeviceUser.uid;
+        await updateDoc(doc(deviceDb, "devices", uid), {
+          lastSeenAt: new Date().toLocaleString("pt-BR"),
+          lastSeenTs: Date.now(),
+          userAgentShort: /Android/i.test(navigator.userAgent) ? "Android" : /iPhone|iPad/i.test(navigator.userAgent) ? "iOS" : "PC/Navegador"
+        });
+      },
+      async adminSignIn() {
+        if (!adminAuth) throw new Error("Autenticação administrativa ainda não inicializada.");
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ login_hint: CROQUI_ADMIN_EMAIL });
+        await signInWithRedirect(adminAuth, provider);
+      },
+      async adminSignOut() {
+        if (adminAuth) await signOut(adminAuth);
+        currentAdminUser = null;
+      },
+      async adminListLicenses() {
+        assertAdmin();
+        const snap = await getDocs(collection(adminDb, "licenses"));
+        return snap.docs.map(d => ({ deviceUid: d.id, ...d.data() }));
+      },
+      subscribeAdminLicenses(callback) {
+        assertAdmin();
+        if (adminListUnsubscribe) adminListUnsubscribe();
+        adminListUnsubscribe = onSnapshot(collection(adminDb, "licenses"), snap => {
+          callback(snap.docs.map(d => ({ deviceUid: d.id, ...d.data() })));
+        });
+        return () => { if (adminListUnsubscribe) adminListUnsubscribe(); adminListUnsubscribe = null; };
+      },
+      async adminSaveLicense(deviceUid, licenseData) {
+        assertAdmin();
+        if (!deviceUid || !licenseData || typeof licenseData !== "object") throw new Error("Dados da licença inválidos.");
+        const allowed = ["name", "expiryDays", "isLifetime", "blocked", "blockReason", "createdAt", "updatedAt", "plan"];
+        const safe = Object.fromEntries(Object.entries(licenseData).filter(([key]) => allowed.includes(key)));
+        safe.updatedAt = serverTimestamp();
+        await setDoc(doc(adminDb, "licenses", deviceUid), safe, { merge: true });
+        return true;
+      },
+      async adminDeleteLicense(deviceUid) {
+        assertAdmin();
+        await deleteDoc(doc(adminDb, "licenses", deviceUid));
+        return true;
+      }
+    };
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1962,35 +2203,100 @@
       showToast(res.isLifetime ? 'Licença Vitalícia ativada!' : `Licença ativada! Válida por ${res.daysLeft} dia(s).`);
     }
 
-    function checkAppLicenseStatus() {
-      const devId = getOrCreateDeviceId();
-      const devDisplay = document.getElementById('deviceFingerprintDisplay');
-      if (devDisplay) devDisplay.textContent = devId;
+    // Validação V2 em paralelo: durante a migração, licenças antigas continuam
+    // funcionando quando ainda não existe um documento V2 para o aparelho.
+    let croquiV2LicenseState = 'pending';
+    let croquiV2LicenseData = null;
+    let croquiV2LicenseSource = '';
 
-      const trialBtn = document.getElementById('btnActivateFreeTrial');
-      if (trialBtn && localStorage.getItem(STORAGE_KEY_TRIAL_USED) === devId) {
-        trialBtn.classList.add('hidden');
-      }
-
-      const savedSerial = localStorage.getItem(STORAGE_KEY_LICENSE_TOKEN) || '';
-      const remote = getRemoteOverrideForCurrentDevice();
-      const res = validateSerialKey(savedSerial, devId);
-      const overlay = document.getElementById('licenseLockOverlay');
-      const topTxt = document.getElementById('topLicenseText');
-
-      if (res.valid) {
-        overlay?.classList.add('hidden');
-        if (topTxt) topTxt.textContent = res.isLifetime ? 'Vitalícia' : `${res.daysLeft}d`;
-      } else {
-        overlay?.classList.remove('hidden');
-        const reasonEl = document.getElementById('lockReasonText');
-        if (reasonEl && (savedSerial || (remote && (remote.blocked || remote.expiryDays !== undefined)))) {
-          reasonEl.textContent = res.reason;
-        }
-        if (topTxt) topTxt.textContent = res.blocked ? 'Suspensa' : 'Bloqueado';
-      }
-      return res.valid;
+    function evaluateCroquiV2License(data) {
+      if (!data || typeof data !== 'object') return { exists: false, valid: false, reason: 'Aparelho ainda não autorizado no Firebase.' };
+      if (data.blocked === true) return { exists: true, valid: false, blocked: true, reason: data.blockReason || 'Licença suspensa pelo administrador.' };
+      if (data.isLifetime === true) return { exists: true, valid: true, isLifetime: true, daysLeft: Infinity };
+      const expiry = Number(data.expiryDays);
+      const today = Math.floor(Date.now() / 86400000);
+      if (!Number.isFinite(expiry) || expiry <= 0) return { exists: true, valid: false, reason: 'Licença sem prazo válido no Firebase.' };
+      const daysLeft = expiry - today;
+      if (daysLeft <= 0) return { exists: true, valid: false, reason: 'Licença expirada. Solicite a renovação ao administrador.' };
+      return { exists: true, valid: true, daysLeft };
     }
+
+    window.addEventListener('croqui-license-v2-offline', event => {
+      const cached = event.detail?.cached;
+      croquiV2LicenseData = cached && Object.prototype.hasOwnProperty.call(cached, 'data') ? cached.data : null;
+      croquiV2LicenseState = 'offline';
+      croquiV2LicenseSource = 'cache';
+      checkAppLicenseStatus();
+    });
+    window.addEventListener('croqui-license-v2-updated', event => {
+      croquiV2LicenseData = event.detail?.data || null;
+      croquiV2LicenseState = 'ready';
+      croquiV2LicenseSource = event.detail?.source || 'cloud';
+      checkAppLicenseStatus();
+    });
+    window.addEventListener('croqui-device-identity-ready', () => {
+      if (croquiV2LicenseState === 'pending') checkAppLicenseStatus();
+    });
+
+
+function checkAppLicenseStatus() {
+  const devId = getCurrentLicenseDeviceId();
+  const devDisplay = document.getElementById('deviceFingerprintDisplay');
+
+  if (devDisplay) devDisplay.textContent = devId;
+
+  const trialBtn = document.getElementById('btnActivateFreeTrial');
+
+  if (
+    trialBtn &&
+    localStorage.getItem(STORAGE_KEY_TRIAL_USED) === getOrCreateDeviceId()
+  ) {
+    trialBtn.classList.add('hidden');
+  }
+
+  const v2Result = evaluateCroquiV2License(croquiV2LicenseData);
+  const valid = v2Result.valid === true;
+
+  const overlay = document.getElementById('licenseLockOverlay');
+  const topTxt = document.getElementById('topLicenseText');
+  const reasonEl = document.getElementById('lockReasonText');
+
+  if (croquiV2LicenseState === 'pending') {
+    overlay?.classList.remove('hidden');
+
+    if (reasonEl) {
+      reasonEl.textContent = 'Consultando autorização deste aparelho...';
+    }
+
+    if (topTxt) topTxt.textContent = 'Verificando';
+
+    return false;
+  }
+
+  if (valid) {
+    overlay?.classList.add('hidden');
+
+    if (topTxt) {
+      topTxt.textContent = v2Result.isLifetime
+        ? 'Vitalícia'
+        : `${v2Result.daysLeft}d`;
+    }
+  } else {
+    overlay?.classList.remove('hidden');
+
+    if (reasonEl) {
+      reasonEl.textContent =
+        v2Result.reason || 'Aparelho ainda não autorizado pelo administrador.';
+    }
+
+    if (topTxt) {
+      topTxt.textContent = v2Result.blocked ? 'Suspensa' : 'Bloqueado';
+    }
+  }
+
+  return valid;
+}
+
 
     function copyTextSafely(text, okMsg = 'Copiado!') {
       const ta = document.createElement('textarea');
@@ -2006,16 +2312,37 @@
       document.body.removeChild(ta);
     }
 
-    function copyDeviceIdToClipboard() {
-      copyTextSafely(getOrCreateDeviceId(), 'Código do aparelho copiado!');
+    // Na transição para o Firebase V2, o UID passa a ser o identificador
+    // preferencial para cadastro/autorização. O ID BRT antigo continua
+    // preservado internamente até a migração completa do painel.
+    function getCurrentLicenseDeviceId() {
+      return window.croquiLicenseV2?.getDeviceUid?.() || getOrCreateDeviceId();
     }
+
+    function copyDeviceIdToClipboard() {
+      copyTextSafely(getCurrentLicenseDeviceId(), 'Identificação do aparelho copiada!');
+    }
+
+    // Atualiza a identificação visível assim que o Firebase restaurar/criar o UID.
+    window.addEventListener('croqui-device-identity-ready', (event) => {
+      const uid = event.detail?.uid;
+      const display = document.getElementById('deviceFingerprintDisplay');
+      if (uid && display) display.textContent = uid;
+      if (typeof checkAppLicenseStatus === 'function') checkAppLicenseStatus();
+    });
+    window.addEventListener('croqui-device-identity-error', () => {
+      const display = document.getElementById('deviceFingerprintDisplay');
+      if (display && !window.croquiLicenseV2?.getDeviceUid?.()) {
+        display.textContent = getOrCreateDeviceId();
+      }
+    });
 
     function getSupportWhatsAppNumber() {
       return (localStorage.getItem(STORAGE_KEY_SUPPORT_WA) || DEFAULT_SUPPORT_WHATSAPP).replace(/\D/g, '');
     }
 
     function requestLicenseViaWhatsApp(subject = 'Ativação de Licença') {
-      const devId = getOrCreateDeviceId();
+      const devId = getCurrentLicenseDeviceId();
       const wa = getSupportWhatsAppNumber();
       const msg = encodeURIComponent(
         `Olá! Gostaria de solicitar *${subject}* para o *CroquiFluvial PRO*.\n\n` +
@@ -2025,32 +2352,60 @@
     }
 
     function openClientLicenseModal() {
-      const devId = getOrCreateDeviceId();
-      const savedSerial = localStorage.getItem(STORAGE_KEY_LICENSE_TOKEN) || '';
-      const res = validateSerialKey(savedSerial, devId);
 
-      const devEl = document.getElementById('clientModalDeviceId');
-      if (devEl) devEl.textContent = devId;
+function openClientLicenseModal() {
+  const devId = getCurrentLicenseDeviceId();
 
-      const banner = document.getElementById('clientLicenseStatusBanner');
-      if (banner) {
-        if (res.valid) {
-          const expStr = res.isLifetime ? 'Vitalícia (Sem vencimento)' : `Restam ${res.daysLeft} dia(s)`;
-          banner.innerHTML = `
-            <div class="font-extrabold text-emerald-400">✅ Licença Ativa</div>
-            <div class="text-slate-300">Validade: <b>${expStr}</b></div>
-            ${savedSerial ? `<div class="font-mono text-[10px] text-slate-400">Serial: ${savedSerial}</div>` : ''}
-          `;
-        } else {
-          banner.innerHTML = `
-            <div class="font-extrabold text-rose-400">🔒 Licença Inativa / Suspensa</div>
-            <div class="text-slate-300">${res.reason}</div>
-          `;
-        }
+  const devEl = document.getElementById('clientModalDeviceId');
+  if (devEl) devEl.textContent = devId || 'Aguardando UID...';
+
+  const banner = document.getElementById('clientLicenseStatusBanner');
+
+  if (banner) {
+    if (croquiV2LicenseState === 'pending') {
+      banner.innerHTML = `
+        <div class="font-extrabold text-amber-300">
+          ⏳ Consultando licença...
+        </div>
+        <div class="text-slate-300">
+          Aguarde a identificação deste aparelho pelo Firebase.
+        </div>
+      `;
+    } else {
+      const result = evaluateCroquiV2License(croquiV2LicenseData);
+
+      if (result.valid) {
+        const validade = result.isLifetime
+          ? 'Vitalícia (sem vencimento)'
+          : `Restam ${result.daysLeft} dia(s)`;
+
+        banner.innerHTML = `
+          <div class="font-extrabold text-emerald-400">
+            ✅ Licença ativa
+          </div>
+          <div class="text-slate-300">
+            Validade: <b>${validade}</b>
+          </div>
+          <div class="text-slate-400">
+            Origem: ${croquiV2LicenseState === 'offline' ? 'Cache local' : 'Firebase'}
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div class="font-extrabold text-rose-400">
+            🔒 Licença não autorizada
+          </div>
+          <div class="text-slate-300">
+            ${result.reason || 'Aguardando autorização do administrador.'}
+          </div>
+        `;
       }
+    }
+  }
 
-      document.getElementById('clientModalErrorMsg')?.classList.add('hidden');
-      document.getElementById('clientLicenseModal')?.classList.remove('hidden');
+  document.getElementById('clientLicenseModal')?.classList.remove('hidden');
+}
+
     }
 
     function closeClientLicenseModal() {
@@ -2099,45 +2454,177 @@
     }
 
     function openAdminLicenseModal() {
-      const pwdInp = document.getElementById('adminMasterPwdInput');
-      if (pwdInp) {
-        pwdInp.value = '';
-        pwdInp.type = 'password';
-      }
       document.getElementById('adminAuthError')?.classList.add('hidden');
-      document.getElementById('adminAuthStep')?.classList.remove('hidden');
       document.getElementById('adminGeneratorStep')?.classList.add('hidden');
       document.getElementById('adminLicenseModal')?.classList.remove('hidden');
-      setTimeout(() => pwdInp?.focus(), 80);
+      const authorizedEmail = window.croquiLicenseV2?.getAdminEmail?.();
+      if (authorizedEmail) {
+        document.getElementById('adminAuthStep')?.classList.add('hidden');
+        document.getElementById('adminV2Step')?.classList.remove('hidden');
+        const emailBox = document.getElementById('adminV2Email');
+        if (emailBox) emailBox.textContent = authorizedEmail;
+        loadAdminV2Licenses();
+      } else {
+        document.getElementById('adminAuthStep')?.classList.remove('hidden');
+        document.getElementById('adminV2Step')?.classList.add('hidden');
+      }
     }
 
     function closeAdminLicenseModal() {
       document.getElementById('adminLicenseModal')?.classList.add('hidden');
     }
 
-    function verifyAdminMasterPwd() {
-      const entered = (document.getElementById('adminMasterPwdInput')?.value || '').trim();
-      const savedMaster = localStorage.getItem(STORAGE_KEY_ADMIN_PWD) || DEFAULT_ADMIN_MASTER_SECRET;
-      if (entered !== savedMaster) {
-        document.getElementById('adminAuthError')?.classList.remove('hidden');
+    async function signInAdminGoogle() {
+      const errorBox = document.getElementById('adminAuthError');
+      try {
+        if (!window.croquiLicenseV2?.adminSignIn) throw new Error('O módulo Firebase ainda está inicializando. Aguarde alguns segundos e tente novamente.');
+        if (errorBox) { errorBox.textContent = ''; errorBox.classList.add('hidden'); }
+        await window.croquiLicenseV2.adminSignIn();
+      } catch (error) {
+        if (errorBox) { errorBox.textContent = error.message || 'Não foi possível iniciar o acesso Google.'; errorBox.classList.remove('hidden'); }
+      }
+    }
+
+    async function signOutAdminGoogle() {
+      try { await window.croquiLicenseV2?.adminSignOut?.(); }
+      catch (error) { showToast(error.message || 'Falha ao sair da conta.'); }
+      document.getElementById('adminV2Step')?.classList.add('hidden');
+      document.getElementById('adminAuthStep')?.classList.remove('hidden');
+    }
+
+    async function saveAdminV2License() {
+      const uidEl = document.getElementById('adminV2TargetUid');
+      const nameEl = document.getElementById('adminV2TargetName');
+      const durationEl = document.getElementById('adminV2Duration');
+      const msg = document.getElementById('adminV2SaveMessage');
+      const uid = (uidEl?.value || '').trim();
+      const name = (nameEl?.value || '').trim() || 'Cliente';
+      const duration = durationEl?.value || '30';
+      const show = (text, ok) => {
+        if (!msg) return;
+        msg.textContent = text;
+        msg.classList.remove('hidden', 'text-rose-400', 'text-emerald-300');
+        msg.classList.add(ok ? 'text-emerald-300' : 'text-rose-400');
+      };
+      if (!/^[A-Za-z0-9_-]{20,128}$/.test(uid)) {
+        show('UID inválido. Copie o UID completo do aparelho.', false);
         return;
       }
-
-      document.getElementById('adminAuthError')?.classList.add('hidden');
-      document.getElementById('adminAuthStep')?.classList.add('hidden');
-      document.getElementById('adminGeneratorStep')?.classList.remove('hidden');
-
-      const devId = getOrCreateDeviceId();
-      const curStatus = document.getElementById('adminCurrentDeviceStatus');
-      if (curStatus) {
-        curStatus.innerHTML = `Seu Aparelho Admin: <b class="font-mono text-amber-300">${devId}</b>`;
+      try {
+        if (!window.croquiLicenseV2?.adminSaveLicense) throw new Error('Módulo administrativo ainda não está pronto.');
+        const today = Math.floor(Date.now() / 86400000);
+        const existing = (await window.croquiLicenseV2.adminListLicenses()).find(item => item.deviceUid === uid) || null;
+        let data;
+        if (duration === 'lifetime') {
+          data = { name, isLifetime: true, expiryDays: 99999, blocked: Boolean(existing?.blocked), blockReason: existing?.blockReason || '', plan: 'vitalicia' };
+        } else {
+          const days = Number(duration);
+          if (!Number.isFinite(days) || days < 1 || days > 3650) throw new Error('Prazo selecionado inválido.');
+          const base = existing && !existing.isLifetime && Number(existing.expiryDays) > today ? Number(existing.expiryDays) : today;
+          data = { name, isLifetime: false, expiryDays: base + days, blocked: Boolean(existing?.blocked), blockReason: existing?.blockReason || '', plan: `${days}_dias` };
+        }
+        if (!existing) data.createdAt = new Date().toISOString();
+        await window.croquiLicenseV2.adminSaveLicense(uid, data);
+        show('Licença gravada no Firestore. Atualize a lista para conferir.', true);
+        await loadAdminV2Licenses();
+      } catch (error) {
+        show(error.message || 'Não foi possível salvar. Verifique as regras do Firestore.', false);
       }
+    }
 
-      const waInp = document.getElementById('adminSupportWhatsappInput');
-      if (waInp) waInp.value = getSupportWhatsAppNumber();
+    async function loadAdminV2Licenses() {
+      const box = document.getElementById('adminV2LicenseList');
+      if (!box) return;
+      box.textContent = 'Consultando Firestore...';
+      try {
+        const rows = await window.croquiLicenseV2.adminListLicenses();
+        if (!rows.length) { box.textContent = 'Nenhuma licenÃ§a cadastrada no Firestore.'; return; }
+        box.innerHTML = rows.map(item => {
+          const uid = String(item.deviceUid || '');
+          const safeUid = /^[A-Za-z0-9_-]{20,128}$/.test(uid) ? uid : '';
+          const name = String(item.name || 'Sem nome').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+          const status = item.blocked ? 'BLOQUEADA' : (item.isLifetime ? 'VITALÃCIA' : (item.expiryDays != null ? 'CADASTRADA' : 'SEM PRAZO'));
+          const blockLabel = item.blocked ? 'Desbloquear' : 'Bloquear';
+          const blockClass = item.blocked ? 'bg-emerald-700' : 'bg-amber-700';
+          return `<div class="rounded-lg border border-slate-800 bg-slate-900 p-2 space-y-2">
+            <div class="font-bold text-white">${name}</div>
+            <div class="font-mono text-[10px] break-all text-amber-300">${uid}</div>
+            <div class="text-[10px] ${item.blocked ? 'text-rose-300' : 'text-slate-400'}">${status}</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2Rename('${safeUid}')" class="rounded bg-sky-700 px-1 py-1.5 text-[10px] font-bold text-white">Renomear</button>
+              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2ToggleBlock('${safeUid}', ${!Boolean(item.blocked)})" class="rounded ${blockClass} px-1 py-1.5 text-[10px] font-bold text-white">${blockLabel}</button>
+              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2Delete('${safeUid}')" class="rounded bg-rose-800 px-1 py-1.5 text-[10px] font-bold text-white">Excluir</button>
+            </div>
+          </div>`;
+        }).join('');
+      } catch (error) {
+        box.textContent = error.message || 'NÃ£o foi possÃ­vel consultar as licenÃ§as.';
+      }
+    }
 
-      updateStarterPresetStatusUI();
-      renderAdminClientsList();
+    async function adminV2Rename(uid) {
+      if (!/^[A-Za-z0-9_-]{20,128}$/.test(uid)) return;
+      try {
+        const rows = await window.croquiLicenseV2.adminListLicenses();
+        const current = rows.find(item => item.deviceUid === uid);
+        if (!current) throw new Error('LicenÃ§a nÃ£o encontrada.');
+        const answer = prompt('Digite o novo nome do cliente:', current.name || '');
+        if (answer === null) return;
+        const name = answer.trim();
+        if (!name) { showToast('O nome nÃ£o pode ficar vazio.'); return; }
+        await window.croquiLicenseV2.adminSaveLicense(uid, { ...current, name });
+        showToast('Nome atualizado.');
+        await loadAdminV2Licenses();
+      } catch (error) { showToast(error.message || 'Falha ao renomear.'); }
+    }
+
+    async function adminV2ToggleBlock(uid, shouldBlock) {
+      if (!/^[A-Za-z0-9_-]{20,128}$/.test(uid)) return;
+      if (!confirm(shouldBlock ? 'Confirma bloquear esta licenÃ§a?' : 'Confirma desbloquear esta licenÃ§a?')) return;
+      try {
+        const rows = await window.croquiLicenseV2.adminListLicenses();
+        const current = rows.find(item => item.deviceUid === uid);
+        if (!current) throw new Error('LicenÃ§a nÃ£o encontrada.');
+        let reason = '';
+        if (shouldBlock) {
+          const answer = prompt('Motivo do bloqueio (opcional):', current.blockReason || '');
+          if (answer === null) return;
+          reason = answer;
+        }
+        await window.croquiLicenseV2.adminSaveLicense(uid, {
+          ...current, blocked: Boolean(shouldBlock), blockReason: shouldBlock ? reason : ''
+        });
+        showToast(shouldBlock ? 'LicenÃ§a bloqueada.' : 'LicenÃ§a desbloqueada.');
+        await loadAdminV2Licenses();
+      } catch (error) { showToast(error.message || 'Falha ao alterar bloqueio.'); }
+    }
+
+    async function adminV2Delete(uid) {
+      if (!/^[A-Za-z0-9_-]{20,128}$/.test(uid)) return;
+      if (!confirm('ATENÃ‡ÃƒO: excluir esta licenÃ§a? O aparelho perderÃ¡ a autorizaÃ§Ã£o quando receber a atualizaÃ§Ã£o.')) return;
+      try {
+        await window.croquiLicenseV2.adminDeleteLicense(uid);
+        showToast('LicenÃ§a excluÃ­da do Firestore.');
+        await loadAdminV2Licenses();
+      } catch (error) { showToast(error.message || 'Falha ao excluir licenÃ§a.'); }
+    }
+
+    window.adminV2Rename = adminV2Rename;
+    window.adminV2ToggleBlock = adminV2ToggleBlock;
+    window.adminV2Delete = adminV2Delete;
+window.addEventListener('croqui-admin-auth-changed', event => {
+      const authorized = Boolean(event.detail?.authorized);
+      const email = event.detail?.email || '';
+      document.getElementById('adminAuthStep')?.classList.toggle('hidden', authorized);
+      document.getElementById('adminV2Step')?.classList.toggle('hidden', !authorized);
+      const emailBox = document.getElementById('adminV2Email');
+      if (emailBox) emailBox.textContent = email;
+      if (authorized && !document.getElementById('adminLicenseModal')?.classList.contains('hidden')) loadAdminV2Licenses();
+    });
+
+    function verifyAdminMasterPwd() {
+      // Compatibilidade com chamadas antigas: não aceita mais senha local como autenticação administrativa.
+      signInAdminGoogle();
     }
 
     function fillMyDeviceIdInGen() {
@@ -6952,7 +7439,7 @@
 
         // O manifesto agora é um arquivo real no GitHub Pages, necessário para PWA.
         // Mantemos o ícone gerado para favicon e Apple Touch Icon.
-        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
           const swUrl = new URL('./service-worker.js', document.baseURI);
           const swScope = new URL('./', location.href).pathname;
           navigator.serviceWorker.register(swUrl.href, { scope: swScope })

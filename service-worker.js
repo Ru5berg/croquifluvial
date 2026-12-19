@@ -1,9 +1,8 @@
-/* CroquiFluvial PRO — cache offline reforçado para GitHub Pages.
-   Escopo: diretório onde este arquivo está publicado (/croquifluvial/). */
-const CACHE_VERSION = 'croquifluvial-offline-v2';
+﻿/* CroquiFluvial PRO â€” cache offline reforÃ§ado para GitHub Pages.
+   Escopo: diretÃ³rio onde este arquivo estÃ¡ publicado (/croquifluvial/). */
+const CACHE_VERSION = 'croquifluvial-offline-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './croqui-icon-512.png'];
 const EXTERNAL_STATIC = [
-  'https://cdn.tailwindcss.com/',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap',
   'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js',
   'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js',
@@ -52,7 +51,7 @@ async function cacheFirstWithRefresh(request) {
     if (response && (response.ok || response.type === 'opaque')) await cache.put(request, response.clone());
     return response;
   } catch (_) {
-    return new Response('', {status: 504, statusText: 'Recurso ainda não guardado para uso offline'});
+    return new Response('', {status: 504, statusText: 'Recurso ainda nÃ£o guardado para uso offline'});
   }
 }
 
