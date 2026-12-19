@@ -1603,7 +1603,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth, connectAuthEmulator, signInAnonymously, GoogleAuthProvider, signInWithRedirect,
+      getAuth, connectAuthEmulator, signInAnonymously, GoogleAuthProvider, signInWithPopup,
       getRedirectResult, onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
@@ -1779,7 +1779,7 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
         if (!adminAuth) throw new Error("Autenticação administrativa ainda não inicializada.");
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ login_hint: CROQUI_ADMIN_EMAIL });
-        await signInWithRedirect(adminAuth, provider);
+        await signInWithPopup(adminAuth, provider);
       },
       async adminSignOut() {
         if (adminAuth) await signOut(adminAuth);
