@@ -1156,7 +1156,7 @@
   <!-- MODAL PAINEL DO ADMINISTRADOR (GERADOR & GESTÃO)          -->
   <!-- ========================================================= -->
   <div id="adminLicenseModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[310] flex items-center justify-center p-3">
-    <div class="bg-slate-900 border-2 border-amber-500/80 rounded-2xl w-full max-w-lg p-4 shadow-2xl space-y-3 max-h-[92dvh] overflow-y-auto custom-scroll">
+    <div class="bg-slate-900 border-2 border-amber-500/80 rounded-2xl w-full max-w-5xl p-4 shadow-2xl space-y-3 max-h-[92dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
         <h3 class="text-sm font-extrabold text-amber-400">🔑 Painel do Administrador — Gestão de Licenças</h3>
         <button onclick="closeAdminLicenseModal()" class="text-slate-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
@@ -1185,14 +1185,23 @@
           <input id="adminV2TargetName" type="text" autocomplete="off" placeholder="Ex.: Nome do cliente ou barco" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
           <label class="block text-[10px] font-bold text-slate-400">Prazo a acrescentar</label>
           <select id="adminV2Duration" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white">
-            <option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">365 dias</option><option value="lifetime">Vitalícia</option>
+            <option value="1">1 dia - Degustação</option><option value="7">7 dias - Degustação</option><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="365">365 dias</option><option value="lifetime">Vitalícia</option>
           </select>
           <button type="button" onclick="saveAdminV2License()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white">Salvar / renovar licença</button>
           <p id="adminV2SaveMessage" class="hidden text-[10px] font-bold"></p>
         </div>
         <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
-          <div class="flex items-center justify-between"><b class="text-xs text-sky-300">Licenças no Firebase</b><button type="button" onclick="loadAdminV2Licenses()" class="text-[10px] text-amber-300">Atualizar</button></div>
-          <div id="adminV2LicenseList" class="space-y-2 text-xs text-slate-300">Aguardando autenticação...</div>
+          <div class="flex items-center justify-between"><b class="text-xs text-sky-300">Licenças no Firebase</b><button type="button" onclick="adminV2PrepareNewLicense()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[10px] font-black text-white shadow">+ Cadastrar nova licen&#231;a</button><button type="button" onclick="loadAdminV2Licenses()" class="px-3 py-2 rounded-lg bg-sky-900 hover:bg-sky-800 border border-sky-700 text-[10px] font-bold text-sky-200">Atualizar</button></div>
+          <div id="adminV2Metrics" class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+          <div class="rounded-lg bg-slate-900 border border-slate-700 p-3"><div class="text-[10px] text-slate-400">TOTAL</div><b id="adminV2Total" class="text-xl text-white">0</b></div>
+          <div class="rounded-lg bg-slate-900 border border-emerald-800 p-3"><div class="text-[10px] text-slate-400">ATIVAS</div><b id="adminV2Active" class="text-xl text-emerald-300">0</b></div>
+          <div class="rounded-lg bg-slate-900 border border-amber-800 p-3"><div class="text-[10px] text-slate-400">VENCIDAS</div><b id="adminV2Expired" class="text-xl text-amber-300">0</b></div>
+          <div class="rounded-lg bg-slate-900 border border-rose-800 p-3"><div class="text-[10px] text-slate-400">BLOQUEADAS</div><b id="adminV2Blocked" class="text-xl text-rose-300">0</b></div>
+        </div>
+        <input id="adminV2Search" type="search" oninput="renderAdminV2Licenses()" placeholder="Pesquisar por cliente ou UID..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        <div class="overflow-x-auto">
+          <div id="adminV2LicenseList" class="min-w-[650px] space-y-2 text-xs text-slate-300">Aguardando autenticacao...</div>
+        </div>
         </div>
         <p class="text-[10px] text-emerald-200">As licenÃ§as sÃ£o verificadas pelo Firebase. O bloqueio, a validade e o cadastro sÃ£o controlados pelo UID. O aparelho utiliza o cache local quando estiver offline.</p>
       </div>
@@ -1788,13 +1797,13 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
       async adminListLicenses() {
         assertAdmin();
         const snap = await getDocs(collection(adminDb, "licenses"));
-        return snap.docs.map(d => ({ deviceUid: d.id, ...d.data() }));
+        return snap.docs.map(d => ({ ...d.data(), deviceUid: d.id }));
       },
       subscribeAdminLicenses(callback) {
         assertAdmin();
         if (adminListUnsubscribe) adminListUnsubscribe();
         adminListUnsubscribe = onSnapshot(collection(adminDb, "licenses"), snap => {
-          callback(snap.docs.map(d => ({ deviceUid: d.id, ...d.data() })));
+          callback(snap.docs.map(d => ({ ...d.data(), deviceUid: d.id })));
         });
         return () => { if (adminListUnsubscribe) adminListUnsubscribe(); adminListUnsubscribe = null; };
       },
@@ -2352,7 +2361,7 @@ function checkAppLicenseStatus() {
     }
 
     function openClientLicenseModal() {
-
+      
 function openClientLicenseModal() {
   const devId = getCurrentLicenseDeviceId();
 
@@ -2532,36 +2541,104 @@ function openClientLicenseModal() {
       }
     }
 
+    window.__adminV2LicenseRows = [];
+
+    function renderAdminV2Licenses() {
+      const box = document.getElementById('adminV2LicenseList');
+      if (!box) return;
+      const rows = window.__adminV2LicenseRows || [];
+      const search = (document.getElementById('adminV2Search')?.value || '').trim().toLowerCase();
+      const today = Math.floor(Date.now() / 86400000);
+      const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+      const active = rows.filter(x => !x.blocked && (x.isLifetime === true || (Number(x.expiryDays) - today) > 0)).length;
+      const expired = rows.filter(x => !x.blocked && x.isLifetime !== true && Number.isFinite(Number(x.expiryDays)) && Number(x.expiryDays) > 0 && Number(x.expiryDays) - today <= 0).length;
+      const blocked = rows.filter(x => x.blocked === true).length;
+
+      document.getElementById('adminV2Total').textContent = rows.length;
+      document.getElementById('adminV2Active').textContent = active;
+      document.getElementById('adminV2Expired').textContent = expired;
+      document.getElementById('adminV2Blocked').textContent = blocked;
+
+      const filtered = rows.filter(item => String(item.name || '').toLowerCase().includes(search) || String(item.deviceUid || '').toLowerCase().includes(search));
+
+      if (!filtered.length) {
+        box.textContent = rows.length ? 'Nenhum resultado para essa pesquisa.' : 'Nenhuma licenca cadastrada no Firestore.';
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="grid grid-cols-[1.2fr_1.5fr_0.8fr_1fr_1.8fr] gap-2 border-b border-slate-700 p-2 text-[10px] font-bold text-slate-400">
+          <div>CLIENTE</div><div>UID DO APARELHO</div><div>STATUS</div><div>VENCIMENTO</div><div>ACOES</div>
+        </div>` + filtered.map(item => {
+          const uid = String(item.deviceUid || '');
+          const safeUid = /^[A-Za-z0-9_-]{20,128}$/.test(uid) ? uid : '';
+          const days = Number(item.expiryDays);
+          const left = days - today;
+          const status = item.blocked ? 'BLOQUEADA' : item.isLifetime ? 'VITALICIA' : left > 0 ? 'ATIVA' : 'VENCIDA';
+          const statusClass = item.blocked ? 'text-rose-300' : left > 0 || item.isLifetime ? 'text-emerald-300' : 'text-amber-300';
+          const expiry = item.isLifetime ? 'Sem vencimento' : Number.isFinite(days) && days > 0 ? new Date(days * 86400000).toLocaleDateString('pt-BR') : 'Sem prazo';
+          const name = escape(item.name || 'Sem nome');
+          const shortUid = escape(uid);
+          return `<div class="grid grid-cols-[1.2fr_1.5fr_0.8fr_1fr_1.8fr] gap-2 items-center border-b border-slate-800 p-2">
+            <div class="font-bold text-white break-words">${name}</div>
+            <div class="font-mono text-[10px] break-all text-amber-300">${shortUid}</div>
+            <div class="font-bold ${statusClass}">${status}</div>
+            <div class="text-slate-300">${expiry}</div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2Details('${safeUid}')" class="rounded bg-slate-700 px-2 py-1 text-[10px] text-white">Detalhes</button>
+              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2PrepareRenew('${safeUid}')" class="rounded bg-sky-700 px-2 py-1 text-[10px] text-white">Renovar</button>
+              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2ToggleBlock('${safeUid}', ${!Boolean(item.blocked)})" class="rounded ${item.blocked ? 'bg-emerald-700' : 'bg-amber-700'} px-2 py-1 text-[10px] text-white">${item.blocked ? 'Desbloquear' : 'Bloquear'}</button>
+              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2Delete('${safeUid}')" class="rounded bg-rose-800 px-2 py-1 text-[10px] text-white">Remover</button>
+            </div>
+          </div>`;
+        }).join('');
+    }
+
+    function adminV2Details(uid) {
+      const item = (window.__adminV2LicenseRows || []).find(x => x.deviceUid === uid);
+      if (!item) return;
+      const today = Math.floor(Date.now() / 86400000);
+      const days = Number(item.expiryDays);
+      const remaining = item.isLifetime ? 'Vitalicia' : Number.isFinite(days) ? Math.max(0, days - today) + ' dia(s)' : 'Sem prazo';
+      alert('Cliente: ' + (item.name || 'Sem nome') + '\nUID: ' + uid + '\nStatus: ' + (item.blocked ? 'Bloqueada' : item.isLifetime ? 'Vitalicia' : days - today > 0 ? 'Ativa' : 'Vencida') + '\nValidade restante: ' + remaining + (item.blockReason ? '\nMotivo do bloqueio: ' + item.blockReason : ''));
+    }
+
+    function adminV2PrepareNewLicense() {
+      document.getElementById('adminV2TargetUid').value = '';
+      document.getElementById('adminV2TargetName').value = '';
+      document.getElementById('adminV2Duration').value = '30';
+      document.getElementById('adminV2TargetUid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('adminV2TargetUid').focus();
+      showToast('Preencha o UID e o nome para cadastrar uma nova licenca.');
+    }
+
+    function adminV2PrepareRenew(uid) {
+      const item = (window.__adminV2LicenseRows || []).find(x => x.deviceUid === uid);
+      if (!item) return;
+      document.getElementById('adminV2TargetUid').value = uid;
+      document.getElementById('adminV2TargetName').value = item.name || '';
+      document.getElementById('adminV2Duration').value = '30';
+      document.getElementById('adminV2TargetUid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('adminV2Duration').focus();
+      showToast('Confira o prazo e clique em Salvar / renovar licenca.');
+    }
+
     async function loadAdminV2Licenses() {
       const box = document.getElementById('adminV2LicenseList');
       if (!box) return;
       box.textContent = 'Consultando Firestore...';
       try {
-        const rows = await window.croquiLicenseV2.adminListLicenses();
-        if (!rows.length) { box.textContent = 'Nenhuma licenÃ§a cadastrada no Firestore.'; return; }
-        box.innerHTML = rows.map(item => {
-          const uid = String(item.deviceUid || '');
-          const safeUid = /^[A-Za-z0-9_-]{20,128}$/.test(uid) ? uid : '';
-          const name = String(item.name || 'Sem nome').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-          const status = item.blocked ? 'BLOQUEADA' : (item.isLifetime ? 'VITALÃCIA' : (item.expiryDays != null ? 'CADASTRADA' : 'SEM PRAZO'));
-          const blockLabel = item.blocked ? 'Desbloquear' : 'Bloquear';
-          const blockClass = item.blocked ? 'bg-emerald-700' : 'bg-amber-700';
-          return `<div class="rounded-lg border border-slate-800 bg-slate-900 p-2 space-y-2">
-            <div class="font-bold text-white">${name}</div>
-            <div class="font-mono text-[10px] break-all text-amber-300">${uid}</div>
-            <div class="text-[10px] ${item.blocked ? 'text-rose-300' : 'text-slate-400'}">${status}</div>
-            <div class="grid grid-cols-3 gap-1">
-              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2Rename('${safeUid}')" class="rounded bg-sky-700 px-1 py-1.5 text-[10px] font-bold text-white">Renomear</button>
-              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2ToggleBlock('${safeUid}', ${!Boolean(item.blocked)})" class="rounded ${blockClass} px-1 py-1.5 text-[10px] font-bold text-white">${blockLabel}</button>
-              <button type="button" ${safeUid ? '' : 'disabled'} onclick="adminV2Delete('${safeUid}')" class="rounded bg-rose-800 px-1 py-1.5 text-[10px] font-bold text-white">Excluir</button>
-            </div>
-          </div>`;
-        }).join('');
+        window.__adminV2LicenseRows = await window.croquiLicenseV2.adminListLicenses();
+        renderAdminV2Licenses();
       } catch (error) {
-        box.textContent = error.message || 'NÃ£o foi possÃ­vel consultar as licenÃ§as.';
+        box.textContent = error.message || 'Nao foi possivel consultar as licencas.';
       }
     }
 
+    window.renderAdminV2Licenses = renderAdminV2Licenses;
+    window.adminV2Details = adminV2Details;
+    window.adminV2PrepareRenew = adminV2PrepareRenew;
     async function adminV2Rename(uid) {
       if (!/^[A-Za-z0-9_-]{20,128}$/.test(uid)) return;
       try {
