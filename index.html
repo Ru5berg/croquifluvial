@@ -631,7 +631,7 @@
       </div>
 
       <!-- EDIÇÃO BARCAÇA / BALSA -->
-      <div id="bargeInspector" class="hidden space-y-2.5">
+      <div id="bargeInspector" class="hidden space-y-2">
         <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
           <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Editar Barcaça / Balsa</span>
           <button onclick="closeMobileInspector()" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800 cursor-pointer">✕</button>
@@ -653,30 +653,33 @@
           <input id="editBargeCargo" type="text" oninput="updateSelectedBarge()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold uppercase text-white" />
         </div>
 
-        <div>
-          <label class="block text-[10px] font-bold text-slate-400 mb-1">Proa (Rake ou Box)</label>
-          <div class="grid grid-cols-4 gap-1 mb-1">
-            <button onclick="setBargeBow('N')" title="Rake Superior" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold cursor-pointer">▲ Sup.</button>
-            <button onclick="setBargeBow('S')" title="Rake Inferior" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold cursor-pointer">▼ Inf.</button>
-            <button onclick="setBargeBow('W')" title="Rake Esquerdo" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold cursor-pointer">◀ Esq.</button>
-            <button onclick="setBargeBow('E')" title="Rake Direito" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold cursor-pointer">▶ Dir.</button>
+        <div class="rounded-lg border border-sky-700/70 bg-slate-900/80 p-2 space-y-2">
+          <div class="text-[10px] font-extrabold text-sky-300">MARCADOR DE PROA E DIREÇÃO DA EMBARCAÇÃO</div>
+          <div>
+            <div class="text-[9px] font-bold text-slate-400 mb-1">TIPO DE MARCADOR</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" onclick="setBargeBow('N')" title="Rake superior" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-white cursor-pointer">▲ Rake superior</button>
+              <button type="button" onclick="setBargeBow('BOX_N')" title="Box superior" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-sky-300 cursor-pointer">■ Box superior</button>
+            </div>
           </div>
-          <div class="grid grid-cols-4 gap-1 mb-1">
-            <button onclick="setBargeBow('BOX_N')" title="Box Superior" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-sky-300 cursor-pointer">🟦 Sup.</button>
-            <button onclick="setBargeBow('BOX_S')" title="Box Inferior" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-sky-300 cursor-pointer">🟦 Inf.</button>
-            <button onclick="setBargeBow('BOX_W')" title="Box Esquerdo" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-sky-300 cursor-pointer">🟦 Esq.</button>
-            <button onclick="setBargeBow('BOX_E')" title="Box Direito" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-sky-300 cursor-pointer">🟦 Dir.</button>
+          <div>
+            <div class="text-[9px] font-bold text-slate-400 mb-1">DIREÇÃO DA EMBARCAÇÃO</div>
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" onclick="setSelectedCardinalDirection('N')" title="Direção superior" class="py-1.5 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">⬆️</button>
+              <button type="button" onclick="setSelectedCardinalDirection('S')" title="Direção inferior" class="py-1.5 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">⬇️</button>
+              <button type="button" onclick="setSelectedCardinalDirection('W')" title="Direção esquerda" class="py-1.5 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">⬅️</button>
+              <button type="button" onclick="setSelectedCardinalDirection('E')" title="Direção direita" class="py-1.5 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">➡️</button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-1">
-            <select id="editBargeBowColor" onchange="setBargeBowColor(this.value)" title="Cor da Seta Rake ou Quadrado Box"
-                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-extrabold text-white cursor-pointer">
-              <option value="#2563eb">🔵 Cor: Azul</option>
-              <option value="#cbd5e1">⚪ Cor: Cinza</option>
-              <option value="#dc2626">🔴 Cor: Vermelho</option>
-              <option value="#0f172a">⚫ Cor: Preto</option>
-              <option value="#16a34a">🟢 Cor: Verde</option>
+            <select id="editBargeBowColor" onchange="setBargeBowColor(this.value)" title="Cor do marcador de proa" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] font-extrabold text-white cursor-pointer">
+              <option value="#2563eb">🔵 Azul</option>
+              <option value="#cbd5e1">⚪ Cinza</option>
+              <option value="#dc2626">🔴 Vermelho</option>
+              <option value="#0f172a">⚫ Preto</option>
+              <option value="#facc15">🟡 Amarelo</option>
             </select>
-            <button onclick="setBargeBow('NONE')" class="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 cursor-pointer">Sem Rake / Box</button>
+            <button type="button" onclick="setBargeBow('NONE')" class="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-300 cursor-pointer">Sem Rake (só quadrado)</button>
           </div>
         </div>
 
@@ -719,10 +722,7 @@
 
         <div>
           <label class="block text-[10px] font-bold text-slate-400 mb-0.5">Aviso / Status</label>
-          <div class="flex gap-1">
-            <input id="editBargeAlert" type="text" placeholder="Ex: Inoperante" oninput="updateSelectedBarge()" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-rose-300" />
-            <button type="button" onclick="toggleInoperante()" class="px-2 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-800 border border-rose-700 text-[10px] font-extrabold text-rose-200 cursor-pointer">Inop.</button>
-          </div>
+          <input id="editBargeAlert" type="text" placeholder="Ex: Inoperante" oninput="updateSelectedBarge()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-rose-300" />
         </div>
 
         <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-2 space-y-1.5">
@@ -743,11 +743,12 @@
           <button onclick="adjustSelectedFontSize(1)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold cursor-pointer">A+</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800">
+
+        <div class="grid grid-cols-2 gap-1 pt-1 border-t border-slate-800">
           <button onclick="duplicateSelectedItem()" class="py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">📋 Duplicar</button>
           <button onclick="deleteSelectedItem()" class="py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer">🗑️ Remover</button>
         </div>
-        <button onclick="openTransferToTabModal()" class="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">⇄ Mover / Copiar p/ Aba</button>
+        <button onclick="openTransferToTabModal()" class="w-full py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer">⇄ Mover / Copiar p/ Aba</button>
       </div>
 
       <!-- EDIÇÃO BALSA DE APOIO -->
@@ -895,6 +896,15 @@
         </div>
 
         <button onclick="rotateSelectedTug()" class="w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white cursor-pointer">🔄 Girar Empurrador 90°</button>
+        <div class="rounded-lg border border-sky-700/70 bg-slate-900/80 p-2 space-y-1">
+          <div class="text-[10px] font-extrabold text-sky-300">ALINHAMENTO RÁPIDO — DIREÇÃO DO EMPURRADOR</div>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" onclick="setSelectedCardinalDirection('N')" title="Proa para cima" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg">⬆️</button>
+            <button type="button" onclick="setSelectedCardinalDirection('S')" title="Proa para baixo" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg">⬇️</button>
+            <button type="button" onclick="setSelectedCardinalDirection('W')" title="Proa para esquerda" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg">⬅️</button>
+            <button type="button" onclick="setSelectedCardinalDirection('E')" title="Proa para direita" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg">➡️</button>
+          </div>
+        </div>
 
         <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800">
           <button onclick="duplicateSelectedItem()" class="py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">📋 Duplicar</button>
@@ -1105,7 +1115,17 @@
           </div>
         </div>
 
-        <button onclick="rotateSelectedStructure()" class="w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white cursor-pointer">🔄 Girar 90°</button>
+        <div class="rounded-lg border border-sky-700/70 bg-slate-900/80 p-2 space-y-1">
+          <div class="text-[10px] font-extrabold text-sky-300">ALINHAMENTO RÁPIDO — PROA / DIREÇÃO</div>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" onclick="setSelectedCardinalDirection('N')" title="Proa para cima" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">⬆️</button>
+            <button type="button" onclick="setSelectedCardinalDirection('S')" title="Proa para baixo" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">⬇️</button>
+            <button type="button" onclick="setSelectedCardinalDirection('W')" title="Proa para esquerda" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">⬅️</button>
+            <button type="button" onclick="setSelectedCardinalDirection('E')" title="Proa para direita" class="py-2 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-600 text-lg font-black">➡️</button>
+          </div>
+          <div class="text-[9px] text-slate-400">Define a direção principal sem retirar o botão Girar livre/90°.</div>
+        </div>
+        <button type="button" onclick="rotateSelectedStructure()" class="w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white cursor-pointer">🔄 Girar 90°</button>
 
         <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800">
           <button onclick="duplicateSelectedItem()" class="py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white cursor-pointer">📋 Duplicar</button>
@@ -1716,6 +1736,9 @@
     };
     const CROQUI_ADMIN_EMAIL = "ruaberg@gmail.com";
     const CROQUI_LICENSE_CACHE_KEY = "croqui_fluvial_license_v2_cache";
+    // Guarda o último UID confirmado online para localizar a licença em cache
+    // quando o navegador for reaberto sem conexão.
+    const CROQUI_DEVICE_UID_CACHE_KEY = "croqui_fluvial_device_uid_v2";
     const CROQUI_DEVICE_APP_NAME = "croqui-device-v2";
     const CROQUI_ADMIN_APP_NAME = "croqui-admin-v2";
 
@@ -1728,6 +1751,7 @@
     let deviceLicenseUnsubscribe = null;
     let adminListUnsubscribe = null;
     let currentDeviceUser = null;
+    let currentDeviceUid = null;
     let currentAdminUser = null;
 
     function appByName(name) {
@@ -1769,15 +1793,33 @@
     }
 
     async function startDeviceIdentity() {
-      // Aguarda o Firebase restaurar a sessão persistida antes de tentar criar outra identidade.
-      // Isso mantém o mesmo UID ao reabrir o navegador e permite reconhecer o cache offline.
+      // Primeiro aguarda o Firebase restaurar a identidade persistida.
       currentDeviceUser = await waitForExistingAuthUser(deviceAuth);
+
+      // Se o navegador foi reaberto offline e o Firebase ainda não restaurou a sessão,
+      // usa somente o UID confirmado em uma abertura online anterior para localizar
+      // o cache local da licença. Não cria UID novo e não consulta/escreve no Firebase.
+      if (!currentDeviceUser && !navigator.onLine) {
+        const savedUid = localStorage.getItem(CROQUI_DEVICE_UID_CACHE_KEY) || "";
+        if (!/^[A-Za-z0-9_-]{20,128}$/.test(savedUid)) {
+          throw new Error("Não há uma identidade Firebase previamente salva para uso offline.");
+        }
+        currentDeviceUid = savedUid;
+        const cached = getCachedLicense(savedUid);
+        window.dispatchEvent(new CustomEvent("croqui-license-v2-offline", { detail: { uid: savedUid, cached } }));
+        return { uid: savedUid, cached, offline: true };
+      }
+
+      // Com internet, mantém a autenticação Firebase normal.
       if (!currentDeviceUser) {
-        if (!navigator.onLine) throw new Error("Sem internet e sem identidade Firebase salva neste navegador.");
         const cred = await signInAnonymously(deviceAuth);
         currentDeviceUser = cred.user;
       }
       const uid = currentDeviceUser.uid;
+      currentDeviceUid = uid;
+      try { localStorage.setItem(CROQUI_DEVICE_UID_CACHE_KEY, uid); } catch (e) {
+        console.warn("Não foi possível guardar o UID do aparelho para uso offline:", e);
+      }
 
       // Entrega primeiro a licença em cache: a abertura offline não depende da escrita de presença.
       const cached = getCachedLicense(uid);
@@ -1791,9 +1833,14 @@
         if (snap.exists()) {
           const data = { ...snap.data(), deviceUid: uid };
           cacheLicense(uid, data);
-          window.dispatchEvent(new CustomEvent("croqui-license-v2-updated", { detail: { uid, data, source: "cloud" } }));
+          window.dispatchEvent(new CustomEvent("croqui-license-v2-updated", { detail: { uid, data, source: snap.metadata?.fromCache ? "cache" : "cloud" } }));
+        } else if (!navigator.onLine || snap.metadata?.fromCache) {
+          // Uma consulta sem rede que ainda não encontrou o documento V2 não pode
+          // apagar nem substituir a licença serial/cache já usada por este aparelho.
+          window.dispatchEvent(new CustomEvent("croqui-license-v2-offline", { detail: { uid, cached: getCachedLicense(uid) } }));
         } else {
-          cacheLicense(uid, null);
+          // Documento ausente confirmado pelo servidor: mantém a validação legada
+          // disponível para licenças que ainda usam chave serial.
           window.dispatchEvent(new CustomEvent("croqui-license-v2-updated", { detail: { uid, data: null, source: "cloud" } }));
         }
       }, error => {
@@ -1859,9 +1906,12 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
     startAdminAuth().catch(error => console.warn("Inicialização do administrador:", error));
 
     window.croquiLicenseV2 = {
-      getDeviceUid: () => currentDeviceUser?.uid || null,
+      getDeviceUid: () => currentDeviceUser?.uid || currentDeviceUid || localStorage.getItem(CROQUI_DEVICE_UID_CACHE_KEY) || null,
       getAdminEmail: () => currentAdminUser?.email || null,
-      getCachedLicense: () => currentDeviceUser ? getCachedLicense(currentDeviceUser.uid) : null,
+      getCachedLicense: () => {
+        const uid = currentDeviceUser?.uid || currentDeviceUid || localStorage.getItem(CROQUI_DEVICE_UID_CACHE_KEY);
+        return uid ? getCachedLicense(uid) : null;
+      },
       async refreshDeviceHeartbeat() {
         if (!currentDeviceUser) throw new Error("Identidade do aparelho ainda não foi criada.");
         const uid = currentDeviceUser.uid;
@@ -2391,7 +2441,22 @@ function checkAppLicenseStatus() {
   }
 
   const v2Result = evaluateCroquiV2License(croquiV2LicenseData);
-  const valid = v2Result.valid === true;
+  let valid = v2Result.valid === true;
+  let offlineSerialResult = null;
+  // Sem conexão, a validação local da chave/última autorização remota deve
+  // continuar ativa mesmo que o Firebase tenha restaurado a sessão e marcado
+  // o estado V2 como "ready" antes de perceber que está sem rede.
+  if (!valid && !navigator.onLine) {
+    const remoteCache = getRemoteOverrideForCurrentDevice();
+    if (remoteCache && remoteCache.blocked) {
+      offlineSerialResult = { valid: false, blocked: true, reason: remoteCache.blockReason || 'Acesso bloqueado no último sincronismo.' };
+    } else {
+      const savedSerial = localStorage.getItem(STORAGE_KEY_LICENSE_TOKEN) || '';
+      offlineSerialResult = validateSerialKey(savedSerial, getOrCreateDeviceId(), true);
+    }
+    valid = offlineSerialResult.valid === true;
+  }
+  const effectiveResult = valid && offlineSerialResult ? offlineSerialResult : v2Result;
 
   const overlay = document.getElementById('licenseLockOverlay');
   const topTxt = document.getElementById('topLicenseText');
@@ -2413,20 +2478,20 @@ function checkAppLicenseStatus() {
     overlay?.classList.add('hidden');
 
     if (topTxt) {
-      topTxt.textContent = v2Result.isLifetime
+      topTxt.textContent = effectiveResult.isLifetime
         ? 'Vitalícia'
-        : `${v2Result.daysLeft}d`;
+        : `${effectiveResult.daysLeft}d`;
     }
   } else {
     overlay?.classList.remove('hidden');
 
     if (reasonEl) {
       reasonEl.textContent =
-        v2Result.reason || 'Aparelho ainda não autorizado pelo administrador.';
+        (offlineSerialResult && offlineSerialResult.reason) || v2Result.reason || 'Aparelho ainda não autorizado pelo administrador.';
     }
 
     if (topTxt) {
-      topTxt.textContent = v2Result.blocked ? 'Suspensa' : 'Bloqueado';
+      topTxt.textContent = (offlineSerialResult && offlineSerialResult.blocked) || v2Result.blocked ? 'Suspensa' : 'Bloqueado';
     }
   }
 
@@ -6463,6 +6528,43 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       updateSelectedBarge();
     }
 
+    // Alinhamento cardinal exato: mantém o giro existente e oferece posições N/S/L/O.
+    function setSelectedCardinalDirection(dir) {
+      if (!['N','S','E','W'].includes(dir) || !selectedItem) return;
+      if (selectedItem.kind === 'vessel') {
+        const v = appState.vessels.find(x => x.id === selectedItem.id);
+        if (!v) return;
+        const longSide = Math.max(Number(v.w)||0, Number(v.h)||0);
+        const shortSide = Math.min(Number(v.w)||0, Number(v.h)||0);
+        const vertical = dir === 'N' || dir === 'S';
+        v.w = vertical ? shortSide : longSide;
+        v.h = vertical ? longSide : shortSide;
+        if (v.kind === 'tug') v.direction = dir;
+        else if (v.bow && v.bow.startsWith('BOX_')) v.bow = `BOX_${dir}`;
+        else if (v.bow && v.bow !== 'NONE') v.bow = dir;
+        v.rotationDeg = 0;
+        renderVessels();
+      } else if (selectedItem.kind === 'structure') {
+        const obj = appState.structures.find(x => x.id === selectedItem.id);
+        if (!obj) return;
+        if (obj.type === 'ship' || obj.type === 'berth') {
+          const longSide = Math.max(Number(obj.w)||0, Number(obj.h)||0);
+          const shortSide = Math.min(Number(obj.w)||0, Number(obj.h)||0);
+          const vertical = dir === 'N' || dir === 'S';
+          obj.w = vertical ? shortSide : longSide;
+          obj.h = vertical ? longSide : shortSide;
+          obj.bow = dir;
+          obj.rotationDeg = 0;
+        } else {
+          obj.rotationDeg = ({N:0,E:90,S:180,W:270})[dir];
+        }
+        renderStructuresOnCanvas();
+      }
+      highlightSelection();
+      saveState();
+      if (typeof showToast === 'function') showToast(({N:'Direção para cima',S:'Direção para baixo',W:'Direção para esquerda',E:'Direção para direita'})[dir]);
+    }
+
     function rotateVesselById(id) {
       const v = appState.vessels.find(x => x.id === id);
       if (!v) return;
@@ -7537,17 +7639,20 @@ window.addEventListener('croqui-admin-auth-changed', event => {
         return { x: 0, y: 0, w: 1320, h: 850 };
       }
 
-      const padX = 28;
-      const padBottom = 28;
-      const cropX = Math.max(0, Math.floor(minX - padX));
-      const cropY = 0; // Mantém sempre o cabeçalho superior com Título e Data/Hora!
-      const cropRight = Math.min(1320, Math.ceil(maxX + padX));
-      const cropBottom = Math.min(850, Math.ceil(maxY + padBottom));
+      // O enquadramento inteligente só remove o espaço vazio à direita e abaixo.
+      // Mantém a margem esquerda e o cabeçalho; assim nenhum objeto à esquerda
+      // nem o título/data são deslocados para fora da imagem exportada.
+      const padRight = 48;
+      const padBottom = 52;
+      const cropX = 0;
+      const cropY = 0;
+      const cropRight = Math.min(1320, Math.max(520, Math.ceil(maxX + padRight)));
+      const cropBottom = Math.min(850, Math.max(260, Math.ceil(maxY + padBottom)));
 
       return {
         x: cropX,
         y: cropY,
-        w: Math.max(360, cropRight - cropX),
+        w: Math.max(520, cropRight - cropX),
         h: Math.max(260, cropBottom - cropY)
       };
     }
@@ -7568,7 +7673,11 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, box.w, box.h);
 
-      // Desloca o desenho para enquadrar exatamente a área útil selecionada
+      // Translada as coordenadas originais do croqui para dentro da imagem recortada.
+      // Sem isso, os objetos permanecem nas coordenadas antigas e podem ser cortados.
+      ctx.save();
+      ctx.translate(-box.x, -box.y);
+
       // Cabeçalho Superior (Título e Data/Hora alinhados à esquerda na mesma linha)
       const titleText = (appState.headerTitle || '').toUpperCase();
       const dateText = appState.headerDate || '';
