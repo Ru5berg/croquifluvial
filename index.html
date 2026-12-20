@@ -60,6 +60,8 @@
       transition: box-shadow 0.12s ease;
     }
     .croqui-item:active { cursor: grabbing; }
+    .free-rotate-handle { display:none; position:absolute; left:50%; top:-34px; transform:translateX(-50%); width:23px; height:23px; border:2px solid #fff; border-radius:50%; background:#7c3aed; color:#fff; font-size:13px; font-weight:900; line-height:19px; text-align:center; cursor:crosshair; z-index:120; touch-action:none; box-shadow:0 2px 8px #0008; }
+    .croqui-item.selected .free-rotate-handle { display:block; }
     .croqui-item.selected {
       outline: 2.5px solid #2563eb;
       outline-offset: 2px;
@@ -135,6 +137,51 @@
       display: none;
     }
 
+    /* Painel de edição compacto e sobreposto: não reduz a área útil do croqui. */
+    #inspectorPanel {
+      position: absolute !important;
+      top: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: var(--inspector-panel-width, 290px) !important;
+      min-width: 0 !important;
+      max-width: min(420px, 90vw) !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      z-index: 70 !important;
+      box-shadow: -10px 0 28px rgba(0,0,0,.38) !important;
+    }
+    #inspectorPanel > * { min-width: 0; }
+    #inspectorPanel.panel-collapsed {
+      width: 38px !important;
+      min-width: 38px !important;
+      max-width: 38px !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+    #inspectorPanel.panel-collapsed > :not(#inspectorResizeHandle) { display: none !important; }
+    #inspectorResizeHandle {
+      position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 76px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid #64748b; border-left: 0; border-radius: 0 10px 10px 0;
+      background: #1e293b; color: #c4b5fd; cursor: ew-resize; z-index: 90;
+      touch-action: none; user-select: none; box-shadow: 2px 2px 8px #0008;
+    }
+    #inspectorPanel.panel-collapsed #inspectorResizeHandle { width: 38px; height: 92px; border-radius: 0 12px 12px 0; }
+    #inspectorPanel.panel-dragging { transition: none !important; }
+    @media (max-width: 1023px) {
+      #inspectorPanel.mobile-open {
+        position: fixed !important;
+        top: 0 !important; right: 0 !important; bottom: 0 !important; left: auto !important;
+        width: min(330px, 88vw) !important; max-width: 88vw !important;
+        height: 100dvh !important; max-height: 100dvh !important;
+      }
+    }
+
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
@@ -193,9 +240,19 @@
     /* Modo Tela Cheia Expandida (Fallback automático quando o navegador/iframe bloqueia requestFullscreen) */
     body.app-pseudo-fullscreen #topHeaderBar,
     body.app-pseudo-fullscreen footer,
-    body.app-pseudo-fullscreen #leftSidebar,
-    body.app-pseudo-fullscreen #inspectorPanel {
+    body.app-pseudo-fullscreen #leftSidebar {
       display: none !important;
+    }
+    body.app-pseudo-fullscreen #inspectorPanel {
+      position: fixed !important;
+      top: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: 100dvh !important;
+      width: min(320px, 86vw) !important;
+      max-width: 86vw !important;
+      z-index: 60 !important;
+      box-shadow: 0 0 24px rgba(0,0,0,.55) !important;
     }
     body.app-pseudo-fullscreen #workspaceWrapper {
       height: 100dvh !important;
@@ -224,11 +281,10 @@
           <span class="text-[11px] font-black tracking-wide text-emerald-300">CROQUIFLUVIAL PRO</span>
         </div>
 
-        <select id="terminalSelect" onchange="changeTerminalPreset(this.value)" title="Porto / Terminal"
-                class="bg-slate-800 border border-slate-700 text-xs font-extrabold rounded-lg px-2 py-1 text-white focus:outline-none cursor-pointer shrink-0">
-          <option value="MIRITITUBA">📍 MIRITITUBA</option>
-          <option value="SANTARÉM">📍 SANTARÉM</option>
-          <option value="MIRITITUBA & SANTARÉM">📍 MIRITITUBA & SANTARÉM</option>
+        <select id="sheetTabSelect" onchange="switchSheetTab(this.value)" title="Selecionar aba / cenário"
+                aria-label="Selecionar aba ou cenário"
+                class="bg-slate-800 border border-slate-700 text-xs font-extrabold rounded-lg px-2 py-1 text-white focus:outline-none cursor-pointer shrink-0 max-w-[34vw]">
+          <option value="">📑 ABAS</option>
         </select>
 
         <input id="headerTitleInput" type="text" value="SITUAÇÃO OPERACIONAL — MIRITITUBA & SANTARÉM"
@@ -354,6 +410,7 @@
             <input id="newBargePrefix" type="text" value="BT" placeholder="Prefixo (ex: BT)"
                    class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold uppercase text-white focus:outline-none focus:border-emerald-500" />
             <select id="newBargeNumber" onchange="syncFormBargeSizeByNumber()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-amber-300"></select>
+            <select id="newBargeFleetModel" onchange="applyFleetModelToForm()" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-sky-200"><option value="">Modelo padrão / legado</option></select>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <select id="newBargeHullType" title="Tipo de Casco" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-sky-300">
@@ -446,6 +503,12 @@
         </button>
         <div id="accLines" class="hidden space-y-1.5 mt-2 pt-2 border-t border-slate-700/60">
           <button onclick="addCustomTextBlock()" class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-extrabold text-white cursor-pointer">+ Inserir Texto / Cabeçalho</button>
+          <button type="button" onclick="document.getElementById('companyLogoFileInput').click()" class="w-full py-1.5 rounded-lg bg-violet-700 hover:bg-violet-600 text-xs font-extrabold text-white cursor-pointer">🏢 Inserir logomarca / marca d'água</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="selectWatermarkForEditing()" class="w-full py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-[11px] font-extrabold text-white cursor-pointer">✋ Destravar / editar</button>
+            <button type="button" onclick="lockWatermarkEditing()" class="w-full py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-extrabold text-white cursor-pointer">🔒 Travar marca</button>
+          </div>
+          <input id="companyLogoFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleCompanyLogoUpload(event)" />
           <div class="grid grid-cols-2 gap-1.5">
             <button onclick="addDividerLine('vertical')" class="py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-white cursor-pointer">+ Linha Vert.</button>
             <button onclick="addDividerLine('horizontal')" class="py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-white cursor-pointer">+ Linha Horiz.</button>
@@ -509,6 +572,10 @@
                 class="px-3 py-2 text-xs font-extrabold text-amber-300 hover:bg-slate-800 border-l border-slate-700 cursor-pointer">
           ⛶
         </button>
+        <button type="button" id="floatingEditBtn" onclick="toggleRightSidebar()" title="Abrir/fechar painel Editar"
+                class="px-3 py-2 text-xs font-extrabold text-violet-300 hover:bg-slate-800 border-l border-slate-700 cursor-pointer">
+          ✏️
+        </button>
         <button type="button" id="floatingFullscreenBtn" onclick="toggleAppFullscreen()" title="Tela Cheia (Ocultar barras do navegador)"
                 class="px-3 py-2 text-xs font-extrabold text-sky-300 hover:bg-slate-800 border-l border-slate-700 cursor-pointer">
           🖥️
@@ -517,7 +584,8 @@
     </main>
 
     <!-- PAINEL DIREITO: EDIÇÃO -->
-    <aside id="inspectorPanel" class="hidden lg:block w-56 max-w-[78vw] bg-slate-900 border-l border-slate-800 p-2 overflow-y-auto custom-scroll shrink-0 z-30 shadow-2xl lg:shadow-none">
+    <aside id="inspectorPanel" aria-hidden="true" style="display:none" class="hidden w-56 max-w-[78vw] bg-slate-900 border-l border-slate-800 p-2 overflow-y-auto custom-scroll shrink-0 z-30 shadow-2xl">
+      <button type="button" id="inspectorResizeHandle" title="Clique para recolher/abrir; segure e arraste para ajustar a largura" aria-label="Recolher, abrir ou ajustar largura do painel" onpointerdown="startInspectorPanelDrag(event)" onclick="toggleInspectorPanelFromHandle(event)">◀</button>
       <div id="noSelectionHint" class="h-full flex flex-col items-center justify-center text-center text-slate-400 px-2">
         <div class="w-full flex lg:hidden justify-end mb-auto">
           <button onclick="toggleRightSidebar()" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">✕ Fechar</button>
@@ -655,6 +723,18 @@
             <input id="editBargeAlert" type="text" placeholder="Ex: Inoperante" oninput="updateSelectedBarge()" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-rose-300" />
             <button type="button" onclick="toggleInoperante()" class="px-2 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-800 border border-rose-700 text-[10px] font-extrabold text-rose-200 cursor-pointer">Inop.</button>
           </div>
+        </div>
+
+        <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-2 space-y-1.5">
+          <label class="block text-[10px] font-bold text-sky-300">Operação da barcaça</label>
+          <div class="grid grid-cols-2 gap-1">
+            <select id="editBargeOperation" onchange="updateSelectedBargeOperation()" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-[10px] text-white">
+              <option value="none">Sem operação</option><option value="loading">Carregando</option><option value="unloading">Descarregando</option>
+            </select>
+            <input id="editBargeProgress" type="number" min="0" max="100" step="1" value="0" onchange="updateSelectedBargeOperation()" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-[10px] text-white" aria-label="Percentual da operação" />
+          </div>
+          <div class="h-2 rounded bg-slate-700 overflow-hidden"><div id="editBargeProgressPreview" class="h-full bg-sky-400" style="width:0%"></div></div>
+          <div class="text-[9px] text-slate-400">Informe de 0 a 100% do serviço concluído.</div>
         </div>
 
         <div class="grid grid-cols-3 gap-1">
@@ -943,7 +1023,7 @@
           <div class="grid grid-cols-2 gap-1.5">
             <div>
               <label class="block text-[9px] font-bold text-slate-400 mb-0.5">Cor da Letra</label>
-              <select id="editLabelColor" onchange="updateSelectedLabelStyle()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] font-bold text-white">
+              <select id="editLabelColor" onchange="applyLabelTextColor(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] font-bold text-white">
                 <option value="#dc2626">🔴 Vermelho</option>
                 <option value="#0f172a">⚫ Preto</option>
                 <option value="#1d4ed8">🔵 Azul</option>
@@ -972,18 +1052,18 @@
                 <option value="#0f172a">Faixa Escura</option>
               </select>
             </div>
-            <div>
-              <label class="block text-[9px] font-bold text-slate-400 mb-0.5">Borda</label>
-              <select id="editLabelBorder" onchange="updateSelectedLabelStyle()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] font-bold text-white">
-                <option value="none">Sem Borda</option>
-                <option value="solid">Com Borda</option>
-                <option value="dashed">Borda Tracejada</option>
-              </select>
-            </div>
           </div>
           <div>
             <label class="block text-[9px] font-bold text-slate-400 mb-0.5">Tamanho da Letra (<span id="labelFontSizeVal">11</span>px)</label>
             <input id="editLabelFontSize" type="range" min="9" max="26" value="11" oninput="updateSelectedLabelStyle()" class="w-full accent-amber-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div><label class="block text-[9px] font-bold text-slate-400">Fonte</label><select id="editLabelFamily" onchange="updateSelectedLabelStyle()" class="w-full bg-slate-900 border border-slate-700 rounded px-1 py-1 text-[11px] text-white"><option value="inherit">Padrão</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Verdana, sans-serif">Verdana</option><option value="monospace">Monoespaçada</option></select></div>
+            <div><label class="block text-[9px] font-bold text-slate-400">Alinhamento</label><select id="editLabelAlign" onchange="updateSelectedLabelStyle()" class="w-full bg-slate-900 border border-slate-700 rounded px-1 py-1 text-[11px] text-white"><option value="center">Centralizado</option><option value="left">Esquerda</option><option value="right">Direita</option></select></div>
+            <div><label class="block text-[9px] font-bold text-slate-400">Cor personalizada</label><input id="editLabelCustomColor" type="color" value="#dc2626" oninput="applyLabelTextColor(this.value)" class="w-full h-8 bg-slate-900 rounded" /></div>
+            <div><label class="block text-[9px] font-bold text-slate-400">Fundo personalizado</label><input id="editLabelCustomBg" type="color" value="#ffffff" oninput="applyLabelBackgroundColor(this.value)" class="w-full h-8 bg-slate-900 rounded" /></div>
+            <div><label class="block text-[9px] font-bold text-slate-400">Espessura da borda (<span id="labelBorderWidthVal">2</span>px)</label><input id="editLabelBorderWidth" type="range" min="1" max="8" value="2" oninput="updateSelectedLabelStyle()" class="w-full accent-amber-400" /></div>
+            <div><label class="block text-[9px] font-bold text-slate-400">Borda</label><select id="editLabelBorder" onchange="updateSelectedLabelStyle()" class="w-full bg-slate-900 border border-slate-700 rounded px-1 py-1 text-[11px] text-white"><option value="none">Sem borda</option><option value="solid">Contínua</option><option value="dashed">Tracejada</option><option value="dotted">Pontilhada</option></select></div>
           </div>
         </div>
 
@@ -1044,7 +1124,8 @@
 
     <div class="flex items-center gap-1.5 shrink-0">
       <span id="duplicateBargeBanner" class="hidden px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500 text-amber-300 text-[10px] font-extrabold"></span>
-      <button onclick="addNewSheetTab()" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-extrabold text-white cursor-pointer">
+      <button onclick="searchBargesByDispatch()" class="px-2 py-1 rounded bg-sky-700 text-white text-xs font-bold">🔎 Buscar programação</button>
+        <button onclick="addNewSheetTab()" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-extrabold text-white cursor-pointer">
         + Aba
       </button>
       <button onclick="duplicateCurrentSheetTab()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">
@@ -1407,6 +1488,11 @@
         </div>
       </div>
 
+      <section class="rounded-xl border border-sky-800 bg-slate-800/60 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2"><b class="text-xs text-sky-300">Modelos próprios da empresa</b><button onclick="addCompanyFleetModel()" class="px-2 py-1 rounded bg-sky-700 text-white text-[11px] font-bold">+ Cadastrar modelo</button></div>
+        <div class="text-[10px] text-slate-400">Cadastre tipo, dimensões e quantidade. O controle é local neste navegador e acompanha os backups.</div>
+        <div id="companyFleetModelsList" class="space-y-1 max-h-36 overflow-y-auto"></div>
+      </section>
       <div id="fleetGridContainer" class="grid grid-cols-5 sm:grid-cols-9 gap-1.5 overflow-y-auto custom-scroll p-1"></div>
 
       <div class="flex items-center justify-between pt-2 border-t border-slate-800">
@@ -1633,9 +1719,10 @@
     const CROQUI_DEVICE_APP_NAME = "croqui-device-v2";
     const CROQUI_ADMIN_APP_NAME = "croqui-admin-v2";
 
-const CROQUI_USE_FIREBASE_EMULATOR =
-  location.hostname === "127.0.0.1" ||
-  location.hostname === "localhost";
+// O emulador só é usado quando solicitado explicitamente na URL (?firebaseEmulator=1).
+    // Abrir uma cópia local não deve desviar silenciosamente os cadastros do Firebase real.
+    const CROQUI_USE_FIREBASE_EMULATOR =
+      new URLSearchParams(location.search).get("firebaseEmulator") === "1";
 
     let deviceAuth, deviceDb, adminAuth, adminDb;
     let deviceLicenseUnsubscribe = null;
@@ -1794,6 +1881,14 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
         if (adminAuth) await signOut(adminAuth);
         currentAdminUser = null;
       },
+      async adminGetLicense(deviceUid) {
+        assertAdmin();
+        if (!/^[A-Za-z0-9_-]{20,128}$/.test(String(deviceUid || ""))) {
+          throw new Error("UID do aparelho inválido.");
+        }
+        const snap = await getDoc(doc(adminDb, "licenses", deviceUid));
+        return snap.exists() ? { ...snap.data(), deviceUid: snap.id } : null;
+      },
       async adminListLicenses() {
         assertAdmin();
         const snap = await getDocs(collection(adminDb, "licenses"));
@@ -1809,12 +1904,25 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
       },
       async adminSaveLicense(deviceUid, licenseData) {
         assertAdmin();
-        if (!deviceUid || !licenseData || typeof licenseData !== "object") throw new Error("Dados da licença inválidos.");
+        if (!/^[A-Za-z0-9_-]{20,128}$/.test(String(deviceUid || "")) ||
+            !licenseData || typeof licenseData !== "object" || Array.isArray(licenseData)) {
+          throw new Error("UID ou dados da licença inválidos.");
+        }
         const allowed = ["name", "expiryDays", "isLifetime", "blocked", "blockReason", "createdAt", "updatedAt", "plan"];
         const safe = Object.fromEntries(Object.entries(licenseData).filter(([key]) => allowed.includes(key)));
+        if (safe.isLifetime !== true && (!Number.isFinite(Number(safe.expiryDays)) || Number(safe.expiryDays) <= 0)) {
+          throw new Error("A licença precisa ter uma data de vencimento válida.");
+        }
         safe.updatedAt = serverTimestamp();
-        await setDoc(doc(adminDb, "licenses", deviceUid), safe, { merge: true });
-        return true;
+        const licenseRef = doc(adminDb, "licenses", deviceUid);
+        await setDoc(licenseRef, safe, { merge: true });
+
+        // Confirma a gravação lendo o documento no mesmo Firestore usado pelo painel.
+        const confirmed = await getDoc(licenseRef);
+        if (!confirmed.exists()) {
+          throw new Error("O Firebase não confirmou a gravação da licença. Verifique a conexão e as regras do Firestore.");
+        }
+        return { ...confirmed.data(), deviceUid: confirmed.id };
       },
       async adminDeleteLicense(deviceUid) {
         assertAdmin();
@@ -1899,7 +2007,6 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
     // 1. SISTEMA DE LICENCIAMENTO COMERCIAL (SERIAL + CONTROLE REMOTO AO VIVO)
     // =========================================================================
     const LICENSE_SALT = 'CRF_BERTUOL_PRO_2026_#9842';
-    const DEFAULT_ADMIN_MASTER_SECRET = 'Berg!@#321';
     const DEFAULT_SUPPORT_WHATSAPP = '5593992324261';
     const STORAGE_KEY_DEVICE_ID = 'croqui_fluvial_device_fp_v1';
     const STORAGE_KEY_LICENSE_TOKEN = 'croqui_fluvial_license_key_v1';
@@ -2023,6 +2130,8 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
 
     let selectedItem = null;
     let selectedItems = [];
+    // Marca d'água fica bloqueada contra seleção direta e por área até o usuário destravá-la.
+    let watermarkEditUnlocked = false;
     let currentZoom = 1;
     let touchMultiSelectMode = false;
     const historyByTab = {};
@@ -2052,6 +2161,24 @@ window.croquiDeviceIdentityReady = startDeviceIdentity().then(info => {
       appState.headerDate = prev.headerDate;
       appState.structures = prev.structures;
       appState.vessels = prev.vessels;
+      clearSelection();
+      syncHeaderInputs();
+      renderAll();
+      persistWorkbook(true);
+      updateHistoryButtons();
+      showToast('Ação desfeita');
+    }
+
+    function redoAction() {
+      const stacks = getActiveHistoryStacks();
+      if (!stacks.redo.length) return;
+      const next = JSON.parse(stacks.redo.pop());
+      stacks.undo.push(JSON.stringify(next));
+      appState.terminal = next.terminal;
+      appState.headerTitle = next.headerTitle;
+      appState.headerDate = next.headerDate;
+      appState.structures = next.structures;
+      appState.vessels = next.vessels;
       clearSelection();
       syncHeaderInputs();
       renderAll();
@@ -2361,8 +2488,6 @@ function checkAppLicenseStatus() {
     }
 
     function openClientLicenseModal() {
-      
-function openClientLicenseModal() {
   const devId = getCurrentLicenseDeviceId();
 
   const devEl = document.getElementById('clientModalDeviceId');
@@ -2414,8 +2539,6 @@ function openClientLicenseModal() {
 
   document.getElementById('clientLicenseModal')?.classList.remove('hidden');
 }
-
-    }
 
     function closeClientLicenseModal() {
       document.getElementById('clientLicenseModal')?.classList.add('hidden');
@@ -2506,23 +2629,32 @@ function openClientLicenseModal() {
       const nameEl = document.getElementById('adminV2TargetName');
       const durationEl = document.getElementById('adminV2Duration');
       const msg = document.getElementById('adminV2SaveMessage');
+      const saveButton = document.querySelector('button[onclick="saveAdminV2License()"]');
       const uid = (uidEl?.value || '').trim();
       const name = (nameEl?.value || '').trim() || 'Cliente';
       const duration = durationEl?.value || '30';
-      const show = (text, ok) => {
+      const show = (message, kind = 'error') => {
         if (!msg) return;
-        msg.textContent = text;
-        msg.classList.remove('hidden', 'text-rose-400', 'text-emerald-300');
-        msg.classList.add(ok ? 'text-emerald-300' : 'text-rose-400');
+        msg.textContent = message;
+        msg.classList.remove('hidden', 'text-rose-400', 'text-emerald-300', 'text-sky-300');
+        msg.classList.add(kind === 'success' ? 'text-emerald-300' : kind === 'progress' ? 'text-sky-300' : 'text-rose-400');
       };
+
       if (!/^[A-Za-z0-9_-]{20,128}$/.test(uid)) {
-        show('UID inválido. Copie o UID completo do aparelho.', false);
+        show('UID inválido. Copie o UID completo do aparelho.');
         return;
       }
+      if (!window.croquiLicenseV2?.adminGetLicense || !window.croquiLicenseV2?.adminSaveLicense) {
+        show('Módulo administrativo ainda não está pronto. Aguarde alguns segundos e tente novamente.');
+        return;
+      }
+
+      if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Gravando...'; }
+      show('Verificando o cadastro e gravando no Firebase...', 'progress');
       try {
-        if (!window.croquiLicenseV2?.adminSaveLicense) throw new Error('Módulo administrativo ainda não está pronto.');
         const today = Math.floor(Date.now() / 86400000);
-        const existing = (await window.croquiLicenseV2.adminListLicenses()).find(item => item.deviceUid === uid) || null;
+        // Consulta somente o UID informado; não depende de listar toda a coleção para renovar.
+        const existing = await window.croquiLicenseV2.adminGetLicense(uid);
         let data;
         if (duration === 'lifetime') {
           data = { name, isLifetime: true, expiryDays: 99999, blocked: Boolean(existing?.blocked), blockReason: existing?.blockReason || '', plan: 'vitalicia' };
@@ -2533,11 +2665,26 @@ function openClientLicenseModal() {
           data = { name, isLifetime: false, expiryDays: base + days, blocked: Boolean(existing?.blocked), blockReason: existing?.blockReason || '', plan: `${days}_dias` };
         }
         if (!existing) data.createdAt = new Date().toISOString();
-        await window.croquiLicenseV2.adminSaveLicense(uid, data);
-        show('Licença gravada no Firestore. Atualize a lista para conferir.', true);
-        await loadAdminV2Licenses();
+
+        const saved = await window.croquiLicenseV2.adminSaveLicense(uid, data);
+        if (!saved || saved.deviceUid !== uid) {
+          throw new Error('O Firebase não confirmou a licença gravada para esse UID.');
+        }
+
+        const listLoaded = await loadAdminV2Licenses();
+        const visible = (window.__adminV2LicenseRows || []).some(item => item.deviceUid === uid);
+        if (listLoaded && visible) {
+          show('Licença gravada, confirmada no Firebase e exibida na lista.', 'success');
+        } else if (listLoaded) {
+          show('O documento foi gravado e confirmado, mas não apareceu na consulta da lista. Verifique as regras de leitura da coleção licenses.');
+        } else {
+          show('O documento foi gravado e confirmado, mas não foi possível atualizar a lista. Veja o erro exibido na lista.');
+        }
       } catch (error) {
-        show(error.message || 'Não foi possível salvar. Verifique as regras do Firestore.', false);
+        const code = error?.code ? ` [${error.code}]` : '';
+        show(`${error?.message || 'Não foi possível salvar a licença.'}${code}`);
+      } finally {
+        if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Salvar / renovar licença'; }
       }
     }
 
@@ -2626,13 +2773,21 @@ function openClientLicenseModal() {
 
     async function loadAdminV2Licenses() {
       const box = document.getElementById('adminV2LicenseList');
-      if (!box) return;
+      if (!box) return false;
       box.textContent = 'Consultando Firestore...';
       try {
+        if (!window.croquiLicenseV2?.adminListLicenses) {
+          throw new Error('Módulo Firebase ainda não está pronto.');
+        }
         window.__adminV2LicenseRows = await window.croquiLicenseV2.adminListLicenses();
         renderAdminV2Licenses();
+        return true;
       } catch (error) {
-        box.textContent = error.message || 'Nao foi possivel consultar as licencas.';
+        window.__adminV2LicenseRows = [];
+        const code = error?.code ? ` [${error.code}]` : '';
+        box.textContent = `Erro ao consultar as licenças${code}: ${error?.message || 'Falha desconhecida.'}`;
+        console.error('Falha ao listar licenças no Firestore:', error);
+        return false;
       }
     }
 
@@ -2848,6 +3003,7 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       const preset = {
         savedAt: new Date().toISOString(),
         companyConfig,
+        companyFleetModels,
         totalFleetSize,
         narrowBargeNumbers: [...narrowBargeNumbers],
         workbook
@@ -3399,6 +3555,7 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       name: 'BERTUOL',
       tugs: ['JOSÉ BERTUOL', 'IZÍRIO BERTUOL', 'COMANDANTE BERTUOL', 'BERTUOL IV']
     };
+    let companyFleetModels = [];
 
     function getDefaultStructures() {
       const comp = companyConfig.name || 'BERTUOL';
@@ -3442,6 +3599,8 @@ window.addEventListener('croqui-admin-auth-changed', event => {
 
     function loadState() {
       try {
+        const savedModels = JSON.parse(localStorage.getItem('croqui_company_fleet_models') || '[]');
+        if (Array.isArray(savedModels)) companyFleetModels = savedModels;
         const savedComp = JSON.parse(localStorage.getItem(STORAGE_KEY_COMPANY) || 'null');
         if (savedComp && savedComp.name) companyConfig = savedComp;
 
@@ -3494,13 +3653,11 @@ window.addEventListener('croqui-admin-auth-changed', event => {
     }
 
     function syncHeaderInputs() {
-      const termSel = document.getElementById('terminalSelect');
       const titleInp = document.getElementById('headerTitleInput');
       const dateInp = document.getElementById('headerDateInput');
       const titleDisp = document.getElementById('canvasTitleDisplay');
       const dateDisp = document.getElementById('canvasDateDisplay');
 
-      if (termSel) termSel.value = appState.terminal;
       if (titleInp) titleInp.value = appState.headerTitle;
       if (dateInp) dateInp.value = appState.headerDate;
       if (titleDisp) titleDisp.textContent = (appState.headerTitle || '').toUpperCase();
@@ -3551,6 +3708,13 @@ window.addEventListener('croqui-admin-auth-changed', event => {
     }
 
     function renderTabsBar() {
+      const topSelect = document.getElementById('sheetTabSelect');
+      if (topSelect) {
+        topSelect.innerHTML = workbook.tabs.map(t =>
+          `<option value="${String(t.id).replace(/\"/g, '&quot;')}">${String(t.label || 'Aba').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</option>`
+        ).join('');
+        topSelect.value = workbook.activeTabId || (workbook.tabs[0] && workbook.tabs[0].id) || '';
+      }
       const bar = document.getElementById('excelTabsBar');
       if (!bar) return;
       bar.innerHTML = workbook.tabs.map(t => {
@@ -3701,13 +3865,42 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       persistWorkbook(true);
     }
 
+    function searchBargesByDispatch() {
+      const raw = window.prompt('Cole a programação recebida. Ex.: Navio X — barcaças 1, 2, 7, 9, 15, 20');
+      if (!raw) return;
+      const matches = [...raw.matchAll(/\b\d{1,4}\b/g)].map(m => m[0].replace(/^0+(?=\d)/, ''));
+      const wanted = [...new Set(matches)];
+      if (!wanted.length) { showToast('Não encontrei números de barcaças no texto.'); return; }
+      persistWorkbook(true);
+      const found = [];
+      workbook.tabs.forEach(tab => (tab.data?.vessels || []).forEach(v => {
+        if (v.kind !== 'barge') return;
+        const n = String(v.number || '').replace(/^0+(?=\d)/, '');
+        if (wanted.includes(n)) found.push({number:v.number, prefix:v.prefix || '', tabId:tab.id, tab:tab.label, id:v.id});
+      }));
+      const lines = wanted.map(n => { const f=found.filter(x=>String(x.number).replace(/^0+(?=\d)/,'')===n); return f.length ? `${n}: ${f.map(x=>`${x.prefix} ${x.number} — ${x.tab}`).join('; ')}` : `${n}: NÃO LOCALIZADA`; });
+      window.alert(`Programação identificada\n\n${lines.join('\n')}`);
+      if (found.length) {
+        const first = found[0]; switchSheetTab(first.tabId);
+        const currentMatches = found.filter(f => f.tabId === first.tabId);
+        currentMatches.forEach(f => { const el = document.querySelector(`[data-item-id="${f.id}"]`); el?.classList.add('search-pulse'); });
+        const item = appState.vessels.find(v=>v.id===first.id);
+        if (item) { selectSingleItem(item.id, 'vessel', false); const el=document.querySelector(`[data-item-id="${item.id}"]`); el?.scrollIntoView?.({block:'center',inline:'center'}); }
+        showToast(`${found.length} ocorrência(s) localizada(s). A primeira aba foi aberta; veja a lista no aviso.`);
+      }
+    }
+
     function addNewSheetTab() {
       persistWorkbook(true);
       const idx = workbook.tabs.length + 1;
+      const suggested = `Croqui ${idx}`;
+      const chosen = window.prompt('Qual será o nome desta nova aba/cenário?', suggested);
+      if (chosen === null) return;
+      const tabName = chosen.trim() || suggested;
       const newTab = {
         id: 'tab_' + Date.now(),
-        label: `Croqui ${idx}`,
-        data: createSheetData('MIRITITUBA', `SITUAÇÃO OPERACIONAL — ABA ${idx}`, [])
+        label: tabName,
+        data: createSheetData('MIRITITUBA', `SITUAÇÃO OPERACIONAL — ${tabName.toUpperCase()}`, [])
       };
       workbook.tabs.push(newTab);
       switchSheetTab(newTab.id);
@@ -3743,7 +3936,14 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       inp.select();
       const finish = () => {
         const val = inp.value.trim();
-        if (val) tab.label = val;
+        if (val) {
+          const previous = tab.label;
+          tab.label = val;
+          if (tab.data && tab.data.headerTitle && tab.data.headerTitle.toUpperCase().includes(previous.toUpperCase())) {
+            tab.data.headerTitle = tab.data.headerTitle.replace(new RegExp(previous.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), val.toUpperCase());
+          }
+          if (tab.id === workbook.activeTabId) { appState.headerTitle = tab.data.headerTitle; syncHeaderInputs(); }
+        }
         persistWorkbook(true);
         renderTabsBar();
       };
@@ -3777,16 +3977,87 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       }
     }
 
+    function setInspectorPanelOpen(open) {
+      const el = document.getElementById('inspectorPanel');
+      if (!el) return;
+      if (open) {
+        el.style.display = 'block';
+        el.classList.remove('hidden', 'mobile-open');
+        el.setAttribute('aria-hidden', 'false');
+        if (el.classList.contains('panel-collapsed')) el.classList.remove('panel-collapsed');
+      } else {
+        el.style.display = 'none';
+        el.classList.remove('mobile-open');
+        el.setAttribute('aria-hidden', 'true');
+      }
+      const handle = document.getElementById('inspectorResizeHandle');
+      if (handle) handle.textContent = el.classList.contains('panel-collapsed') ? '▶' : '◀';
+    }
+
     function toggleRightSidebar() {
       const el = document.getElementById('inspectorPanel');
       if (!el) return;
-      if (window.innerWidth >= 1024) {
-        el.classList.toggle('lg:block');
-        el.classList.toggle('hidden');
+      const visible = getComputedStyle(el).display !== 'none';
+      setInspectorPanelOpen(!visible);
+    }
+
+    let inspectorDragState = null;
+    let inspectorHandlePointerUsed = false;
+    function startInspectorPanelDrag(ev) {
+      inspectorHandlePointerUsed = true;
+      const panel = document.getElementById('inspectorPanel');
+      if (!panel) return;
+      ev.preventDefault();
+      const wasCollapsed = panel.classList.contains('panel-collapsed');
+      if (wasCollapsed) panel.classList.remove('panel-collapsed');
+      setInspectorPanelOpen(true);
+      const rect = panel.getBoundingClientRect();
+      inspectorDragState = { startX: ev.clientX, startWidth: rect.width, moved: false, pointerId: ev.pointerId };
+      panel.classList.add('panel-dragging');
+      try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {}
+      const move = e => {
+        if (!inspectorDragState || e.pointerId !== inspectorDragState.pointerId) return;
+        const delta = inspectorDragState.startX - e.clientX;
+        if (Math.abs(delta) > 4) inspectorDragState.moved = true;
+        const width = Math.max(38, Math.min(Math.min(420, window.innerWidth * 0.9), inspectorDragState.startWidth + delta));
+        if (width <= 58) {
+          panel.classList.add('panel-collapsed');
+        } else {
+          panel.classList.remove('panel-collapsed');
+          panel.style.setProperty('--inspector-panel-width', `${width}px`);
+        }
+        const h = document.getElementById('inspectorResizeHandle');
+        if (h) h.textContent = panel.classList.contains('panel-collapsed') ? '▶' : '◀';
+      };
+      const finish = e => {
+        if (!inspectorDragState || e.pointerId !== inspectorDragState.pointerId) return;
+        const moved = inspectorDragState.moved;
+        inspectorDragState = null;
+        panel.classList.remove('panel-dragging');
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', finish);
+        if (!moved && wasCollapsed) panel.classList.remove('panel-collapsed');
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', finish);
+      window.addEventListener('pointercancel', finish);
+    }
+
+    function toggleInspectorPanelFromHandle(ev) {
+      // O gesto principal é clicar/segurar/arrastar; evita que o clique gerado ao soltar desfaça o arraste.
+      if (inspectorHandlePointerUsed) { inspectorHandlePointerUsed = false; ev.preventDefault(); return; }
+      const panel = document.getElementById('inspectorPanel');
+      if (!panel) return;
+      if (panel.classList.contains('panel-collapsed')) {
+        panel.classList.remove('panel-collapsed');
+        panel.style.display = 'block';
+        panel.setAttribute('aria-hidden', 'false');
       } else {
-        el.classList.toggle('hidden');
-        el.classList.toggle('mobile-open');
+        panel.classList.add('panel-collapsed');
       }
+      const h = document.getElementById('inspectorResizeHandle');
+      if (h) h.textContent = panel.classList.contains('panel-collapsed') ? '▶' : '◀';
     }
 
     function closeMobileInspector() {
@@ -3794,6 +4065,8 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       if (el && window.innerWidth < 1024) {
         el.classList.add('hidden');
         el.classList.remove('mobile-open');
+        el.style.display = '';
+        el.setAttribute('aria-hidden', 'true');
       }
       clearSelection();
     }
@@ -3858,6 +4131,8 @@ window.addEventListener('croqui-admin-auth-changed', event => {
 
       if (nativeFs || pseudoFs) {
         document.body.classList.remove('app-pseudo-fullscreen');
+        const inspector = document.getElementById('inspectorPanel');
+        if (inspector) { inspector.style.display = ''; inspector.classList.remove('mobile-open'); inspector.setAttribute('aria-hidden', 'false'); }
         try {
           if (nativeFs) {
             if (document.exitFullscreen) await document.exitFullscreen();
@@ -3891,6 +4166,8 @@ window.addEventListener('croqui-admin-auth-changed', event => {
         showToast('Modo Tela Cheia ativado!');
       } else {
         document.body.classList.add('app-pseudo-fullscreen');
+        const inspector = document.getElementById('inspectorPanel');
+        if (inspector) { inspector.style.display = 'none'; inspector.classList.remove('mobile-open'); inspector.setAttribute('aria-hidden', 'true'); }
         updateFullscreenButtonUI();
         showToast('Tela Cheia Expandida ativada! Toque em 🗗 para voltar.');
       }
@@ -3966,14 +4243,57 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       return selectedItems.some(s => s.id === id && s.kind === kind);
     }
 
+    function setWatermarkPointerMode() {
+      document.querySelectorAll('.croqui-item[data-item-id]').forEach(el => {
+        const obj = appState.structures.find(x => x.id === el.dataset.itemId && x.type === 'companyLogo' && x.logoMode === 'watermark');
+        if (!obj) return;
+        const active = watermarkEditUnlocked && selectedItems.some(sel => sel.id === obj.id && sel.kind === 'structure');
+        el.style.pointerEvents = active ? 'auto' : 'none';
+        el.style.zIndex = active ? '30' : '0';
+      });
+    }
+
+    function lockWatermarkEditing() {
+      watermarkEditUnlocked = false;
+      if (selectedItems.some(sel => { const obj = appState.structures.find(x => x.id === sel.id); return obj && obj.type === 'companyLogo' && obj.logoMode === 'watermark'; })) {
+        selectedItems = selectedItems.filter(sel => { const obj = appState.structures.find(x => x.id === sel.id); return !(obj && obj.type === 'companyLogo' && obj.logoMode === 'watermark'); });
+        selectedItem = selectedItems[0] || null;
+        highlightSelection();
+        updateInspectorPanels();
+      }
+      setWatermarkPointerMode();
+      showToast('Marca d’água travada. Ela não poderá ser selecionada por clique ou arraste.');
+    }
+
+    function selectWatermarkForEditing() {
+      const marks = appState.structures.filter(x => x.type === 'companyLogo' && x.logoMode === 'watermark' && x.visible !== false);
+      if (!marks.length) { showToast('Nenhuma marca d’água foi inserida.'); return; }
+      let chosen = marks[marks.length - 1];
+      if (marks.length > 1) {
+        const menu = marks.map((m, i) => `${i + 1} - ${m.title || 'Marca d’água ' + (i + 1)}`).join('\n');
+        const answer = prompt('Qual marca d’água deseja editar?\n' + menu, String(marks.length));
+        const index = Number(answer) - 1;
+        if (!Number.isInteger(index) || index < 0 || index >= marks.length) return;
+        chosen = marks[index];
+      }
+      watermarkEditUnlocked = true;
+      selectSingleItem(chosen.id, 'structure');
+      setWatermarkPointerMode();
+      showToast('Marca d’água selecionada. Agora você pode mover, redimensionar ou girar.');
+    }
+
     function clearSelection() {
+      watermarkEditUnlocked = false;
       selectedItem = null;
       selectedItems = [];
+      setWatermarkPointerMode();
       highlightSelection();
       updateInspectorPanels();
     }
 
     function selectSingleItem(id, kind, append = false) {
+      const selectedStructure = kind === 'structure' ? appState.structures.find(x => x.id === id) : null;
+      if (!(selectedStructure && selectedStructure.type === 'companyLogo' && selectedStructure.logoMode === 'watermark')) watermarkEditUnlocked = false;
       if (append) {
         const exists = isItemInSelection(id, kind);
         if (exists) {
@@ -3996,6 +4316,7 @@ window.addEventListener('croqui-admin-auth-changed', event => {
         }
       }
 
+      setWatermarkPointerMode();
       highlightSelection();
       updateInspectorPanels();
     }
@@ -4277,11 +4598,17 @@ window.addEventListener('croqui-admin-auth-changed', event => {
         el.style.top = `${s.y}px`;
         el.style.width = `${s.w}px`;
         el.style.height = `${s.h}px`;
-        el.style.zIndex = s.type === 'divider' ? '10' : '20';
+        // Marca d'água fica no fundo do croqui, sem cobrir nem bloquear a seleção dos objetos.
+        el.style.zIndex = (s.type === 'companyLogo' && s.logoMode === 'watermark') ? '0' : (s.type === 'divider' ? '10' : '20');
+        if (s.type === 'companyLogo' && s.logoMode === 'watermark') {
+          const watermarkActive = watermarkEditUnlocked && selectedItems.some(sel => sel.id === s.id && sel.kind === 'structure');
+          el.style.pointerEvents = watermarkActive ? 'auto' : 'none';
+        }
+        el.style.transform = `rotate(${Number(s.rotationDeg)||0}deg)`;
+        el.style.transformOrigin = 'center center';
 
         const quickActionsHtml = `
           <div class="item-quick-actions">
-            <button type="button" onclick="event.stopPropagation(); rotateStructureById('${s.id}')" class="quick-action-btn bg-emerald-600" title="Girar">🔄</button>
             <button type="button" onclick="event.stopPropagation(); deleteItemById('${s.id}', 'structure')" class="quick-action-btn bg-rose-600" title="Remover">🗑️</button>
           </div>
           <div class="resize-handle"></div>
@@ -4349,6 +4676,14 @@ window.addEventListener('croqui-admin-auth-changed', event => {
             </div>
             ${quickActionsHtml}
           `;
+        } else if (s.type === 'companyLogo') {
+          const isWatermark = s.logoMode === 'watermark';
+          const opacity = Math.max(0.05, Math.min(1, Number(s.opacity) || (isWatermark ? 0.16 : 1)));
+          el.style.opacity = String(opacity);
+          el.style.cursor = 'move';
+          // A imagem não captura o clique; o contêiner permanece selecionável no fundo,
+          // enquanto os objetos acima dela recebem prioridade na seleção.
+          el.innerHTML = `<img src="${String(s.imageData || '')}" alt="${isWatermark ? 'Marca d’água' : 'Logomarca da empresa'}" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" />${quickActionsHtml}`;
         } else if (s.type === 'label') {
           const tColor = s.textColor || '#dc2626';
           const bgColor = s.bgColor || 'transparent';
@@ -4357,13 +4692,15 @@ window.addEventListener('croqui-admin-auth-changed', event => {
           const fStyle = s.fontStyle || 'black';
           const fontWeight = fStyle === 'normal' ? '600' : '900';
           const fontStyleCss = fStyle === 'italic' ? 'italic' : 'normal';
-          const fontFamilyCss = fStyle === 'mono' ? 'monospace' : 'inherit';
-          const borderCss = bStyle === 'none' ? 'none' : `2px ${bStyle} ${tColor}`;
+          const fontFamilyCss = s.fontFamily || (fStyle === 'mono' ? 'monospace' : 'inherit');
+          const borderCss = bStyle === 'none' ? 'none' : `${Math.max(1, Math.min(8, Number(s.borderWidth) || 2))}px ${bStyle} ${s.borderColor || tColor}`;
+          const textAlignCss = ['left','right','center'].includes(s.textAlign) ? s.textAlign : 'center';
+          const safeLabelText = String(s.title || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
           el.innerHTML = `
-            <div style="color:${tColor}; background:${bgColor}; border:${borderCss}; font-size:${fSize}px; font-weight:${fontWeight}; font-style:${fontStyleCss}; font-family:${fontFamilyCss};"
-                 class="w-full h-full flex items-center justify-center text-center uppercase leading-tight whitespace-pre-line px-1.5 rounded-sm">
-              ${s.title || ''}
+            <div style="color:${tColor}; background:${bgColor}; border:${borderCss}; font-size:${fSize}px; font-weight:${fontWeight}; font-style:${fontStyleCss}; font-family:${fontFamilyCss}; text-align:${textAlignCss};"
+                 class="w-full h-full flex items-center justify-center uppercase leading-tight whitespace-pre-line px-1.5 rounded-sm">
+              ${safeLabelText}
             </div>
             ${quickActionsHtml}
           `;
@@ -4377,6 +4714,7 @@ window.addEventListener('croqui-admin-auth-changed', event => {
           });
         }
 
+        attachFreeRotationHandle(el, s, 'structure');
         bindDragEvents(el, s, 'structure');
         layer.appendChild(el);
       });
@@ -4431,6 +4769,8 @@ window.addEventListener('croqui-admin-auth-changed', event => {
         el.style.width = `${v.w}px`;
         el.style.height = `${v.h}px`;
         el.style.zIndex = '35';
+        el.style.transform = `rotate(${Number(v.rotationDeg)||0}deg)`;
+        el.style.transformOrigin = 'center center';
 
         const isSupport = isSupportBalsa(v);
 
@@ -4450,7 +4790,6 @@ window.addEventListener('croqui-admin-auth-changed', event => {
               ${displaySub ? `<div style="font-size:${Math.max(8, fSize - 2)}px;" class="font-extrabold uppercase mt-0.5 leading-tight whitespace-pre-line break-words">${displaySub}</div>` : ''}
             </div>
             <div class="item-quick-actions">
-              <button type="button" onclick="event.stopPropagation(); rotateVesselById('${v.id}')" class="quick-action-btn bg-emerald-600" title="Girar">🔄</button>
               <button type="button" onclick="event.stopPropagation(); deleteItemById('${v.id}', 'vessel')" class="quick-action-btn bg-rose-600" title="Remover">🗑️</button>
             </div>
             <div class="resize-handle" title="Arraste para redimensionar a balsa de apoio"></div>
@@ -4497,9 +4836,9 @@ window.addEventListener('croqui-admin-auth-changed', event => {
               ${v.cargo ? `<div style="font-size:${Math.max(8, fSize - 2)}px;" class="font-extrabold uppercase mt-0.5 leading-none">${v.cargo}</div>` : ''}
               ${v.client ? `<div style="font-size:${Math.max(8, fSize - 2)}px; color:${v.clientColor || '#dc2626'};" class="font-black ${clientFontCss} mt-0.5 leading-none">${v.client}</div>` : ''}
               ${v.alert ? `<div class="mt-0.5 bg-rose-600 text-white text-[7.5px] font-black uppercase px-1 py-0.2 rounded-xs leading-tight">${v.alert}</div>` : ''}
+              ${(v.operationType && v.operationType !== 'none') ? `<div class="w-full mt-0.5 px-0.5"><div class="text-[7px] font-black uppercase leading-none">${v.operationType === 'loading' ? 'CARREGANDO' : 'DESCARREGANDO'} ${Math.max(0, Math.min(100, Number(v.operationProgress) || 0))}%</div><div style="height:4px;background:#334155;border-radius:4px;overflow:hidden"><div style="height:4px;width:${Math.max(0, Math.min(100, Number(v.operationProgress) || 0))}%;background:${v.operationType === 'loading' ? '#16a34a' : '#0ea5e9'}"></div></div></div>` : ''}
             </div>
             <div class="item-quick-actions">
-              <button type="button" onclick="event.stopPropagation(); rotateVesselById('${v.id}')" class="quick-action-btn bg-emerald-600" title="Girar">🔄</button>
               <button type="button" onclick="event.stopPropagation(); deleteItemById('${v.id}', 'vessel')" class="quick-action-btn bg-rose-600" title="Remover">🗑️</button>
             </div>
           `;
@@ -4525,7 +4864,6 @@ window.addEventListener('croqui-admin-auth-changed', event => {
               </div>
             </div>
             <div class="item-quick-actions">
-              <button type="button" onclick="event.stopPropagation(); rotateVesselById('${v.id}')" class="quick-action-btn bg-emerald-600" title="Girar">🔄</button>
               <button type="button" onclick="event.stopPropagation(); deleteItemById('${v.id}', 'vessel')" class="quick-action-btn bg-rose-600" title="Remover">🗑️</button>
             </div>
             <div class="resize-handle"></div>
@@ -4539,6 +4877,7 @@ window.addEventListener('croqui-admin-auth-changed', event => {
           }
         }
 
+        attachFreeRotationHandle(el, v, 'vessel');
         bindDragEvents(el, v, 'vessel');
         layer.appendChild(el);
       });
@@ -4742,8 +5081,29 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       }
     }
 
+    function populateFleetModelSelect() {
+      const sel = document.getElementById('newBargeFleetModel'); if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Modelo padrão / legado</option>' + companyFleetModels.map(m => `<option value="${m.id}">${String(m.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))} (${m.quantity})</option>`).join('');
+      if (companyFleetModels.some(m=>m.id===current)) sel.value=current;
+    }
+    function applyFleetModelToForm() {
+      const id = document.getElementById('newBargeFleetModel')?.value;
+      const m = companyFleetModels.find(x=>x.id===id); if (!m) return;
+      const size = document.getElementById('newBargeSizeClass');
+      if (size) size.value = Number(m.width) <= 12 ? 'narrow' : Number(m.width) >= 18 ? 'mississippi' : 'standard';
+      const color = document.getElementById('newBargeColor');
+      if (color) { const c=String(m.color||'').toLowerCase(); color.value = c.includes('verd') ? 'green' : c.includes('cinz') ? 'gray' : c.includes('laranj') ? 'orange' : 'yellow'; }
+    }
+    function countFleetModelUsage(modelId) {
+      let count=0; (workbook?.tabs||[]).forEach(t=>{ const vessels=t.id===workbook.activeTabId?appState.vessels:(t.data?.vessels||[]); vessels.forEach(v=>{if(v.kind==='barge'&&v.fleetModelId===modelId)count++;}); });
+      return count;
+    }
+
     function openFleetModal() {
       renderFleetGrid();
+      renderCompanyFleetModels();
+      populateFleetModelSelect();
       document.getElementById('fleetModal')?.classList.remove('hidden');
     }
 
@@ -4788,12 +5148,76 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       grid.innerHTML = html;
     }
 
+    function renderCompanyFleetModels() {
+      const box = document.getElementById('companyFleetModelsList');
+      if (!box) return;
+      const used = {};
+      const allTabs = workbook?.tabs || [];
+      allTabs.forEach(t => (t.data?.vessels || []).forEach(v => { if (v.kind === 'barge' && v.fleetModelId) used[v.fleetModelId] = (used[v.fleetModelId] || 0) + 1; }));
+      if (!companyFleetModels.length) { box.innerHTML = '<p class="text-[10px] text-slate-500">Nenhum modelo cadastrado ainda.</p>'; return; }
+      box.innerHTML = companyFleetModels.map(m => {
+        const u = used[m.id] || 0, q = Math.max(0, Number(m.quantity) || 0);
+        const safe = String(m.name || 'Modelo').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        return `<div class="flex items-center justify-between gap-2 rounded bg-slate-900 px-2 py-1.5"><div class="min-w-0"><b class="text-[11px] text-white">${safe}</b><div class="text-[9px] text-slate-400">${Number(m.width)||0} × ${Number(m.length)||0} m • ${u}/${q} utilizadas • ${Math.max(0,q-u)} disponíveis</div></div><button onclick="removeCompanyFleetModel('${m.id}')" class="text-rose-300 text-[10px] px-2 py-1">Excluir</button></div>`;
+      }).join('');
+    }
+    function addCompanyFleetModel() {
+      const name = (prompt('Nome ou tipo do modelo (ex.: Barcaça 15 x 60)') || '').trim(); if (!name) return;
+      const width = Number(prompt('Boca/largura em metros (ex.: 15)') || 0);
+      const length = Number(prompt('Comprimento em metros (ex.: 60)') || 0);
+      const quantity = Math.max(1, Math.min(500, Math.floor(Number(prompt('Quantidade deste modelo') || 1))));
+      const color = (prompt('Cor (ex.: verde, amarelo, cinza)', 'verde') || 'verde').trim();
+      if (!(width > 0 && length > 0)) { showToast('Informe dimensões válidas.'); return; }
+      companyFleetModels.push({id:'fm_'+Date.now(), name, width, length, quantity, color});
+      localStorage.setItem('croqui_company_fleet_models', JSON.stringify(companyFleetModels));
+      renderCompanyFleetModels(); populateFleetModelSelect(); showToast('Modelo cadastrado.');
+    }
+    function removeCompanyFleetModel(id) {
+      const used = (workbook?.tabs || []).some(t => (t.data?.vessels || []).some(v => v.fleetModelId === id));
+      if (used) { showToast('Este modelo está vinculado a barcaças e não pode ser excluído.'); return; }
+      companyFleetModels = companyFleetModels.filter(m => m.id !== id);
+      localStorage.setItem('croqui_company_fleet_models', JSON.stringify(companyFleetModels)); renderCompanyFleetModels(); populateFleetModelSelect();
+    }
+
+    function handleCompanyLogoUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) { showToast('Use uma imagem PNG, JPG, WEBP ou SVG.'); event.target.value=''; return; }
+      if (file.size > 3 * 1024 * 1024) { showToast('A imagem deve ter até 3 MB para manter o backup leve.'); event.target.value=''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const mode = (prompt('Como deseja inserir? Digite 1 para MARCA D’ÁGUA ou 2 para LOGOMARCA.', '1') || '').trim();
+        if (!['1','2'].includes(mode)) { event.target.value=''; return; }
+        const watermark = mode === '1';
+        const positions = ['Superior esquerdo','Superior centralizado','Superior direito','Centro esquerdo','Centro','Centro direito','Inferior esquerdo','Inferior centralizado','Inferior direito','Posicionar manualmente'];
+        const choice = prompt('Escolha a posição digitando o número:\n' + positions.map((v,i)=>`${i+1} - ${v}`).join('\n'), watermark ? '5' : '3');
+        const posIndex = Number(choice) - 1;
+        if (!Number.isInteger(posIndex) || posIndex < 0 || posIndex >= positions.length) { event.target.value=''; return; }
+        const w = watermark ? 360 : 170, h = watermark ? 220 : 100;
+        const col = posIndex % 3, row = Math.floor(posIndex / 3);
+        let x = col === 0 ? 25 : col === 1 ? (1320-w)/2 : 1320-w-25;
+        let y = row === 0 ? 25 : row === 1 ? (850-h)/2 : 850-h-25;
+        if (posIndex === 9) { x=575; y=375; }
+        const logo = { id:'company_logo_'+Date.now(), type:'companyLogo', title:'Logomarca da empresa', imageData:String(reader.result), logoMode:watermark?'watermark':'logo', opacity:watermark?0.16:1, x,y,w,h,rotationDeg:0,visible:true };
+        appState.structures.push(logo);
+        renderStructuresOnCanvas();
+        selectSingleItem(logo.id, 'structure');
+        saveState();
+        showToast(watermark ? 'Marca d’água inserida. Você pode arrastá-la para qualquer ponto.' : 'Logomarca inserida. Você pode arrastá-la para qualquer ponto.');
+        event.target.value='';
+      };
+      reader.onerror = () => { showToast('Não foi possível ler a imagem.'); event.target.value=''; };
+      reader.readAsDataURL(file);
+    }
+
     function buildBackupPayload() {
       persistWorkbook(true);
+      if (!Array.isArray(companyFleetModels)) companyFleetModels = [];
       return {
         app: 'CroquiFluvial PRO',
         exportedAt: new Date().toISOString(),
         companyConfig,
+        companyFleetModels,
         totalFleetSize,
         narrowBargeNumbers: [...narrowBargeNumbers],
         workbook
@@ -4824,6 +5248,7 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       if (!tag || !tag.textContent.trim()) return;
       try {
         const parsed = JSON.parse(tag.textContent);
+        if (Array.isArray(parsed.companyFleetModels)) { companyFleetModels = parsed.companyFleetModels; localStorage.setItem('croqui_company_fleet_models', JSON.stringify(companyFleetModels)); }
         if (parsed.companyConfig) {
           companyConfig = parsed.companyConfig;
           localStorage.setItem(STORAGE_KEY_COMPANY, JSON.stringify(companyConfig));
@@ -5283,10 +5708,6 @@ window.addEventListener('croqui-admin-auth-changed', event => {
     }
 
     async function shareBackupFileNative() {
-      await shareDirectAppLinkWhatsApp();
-    }
-
-    async function shareBackupFileNative() {
       const payload = buildBackupPayload();
       const jsonStr = JSON.stringify(payload, null, 2);
       const fileName = getBackupFilename('json');
@@ -5331,6 +5752,7 @@ window.addEventListener('croqui-admin-auth-changed', event => {
             showToast('Arquivo de backup inválido.');
             return;
           }
+          if (Array.isArray(parsed.companyFleetModels)) { companyFleetModels = parsed.companyFleetModels; localStorage.setItem('croqui_company_fleet_models', JSON.stringify(companyFleetModels)); }
           if (parsed.companyConfig) {
             companyConfig = parsed.companyConfig;
             localStorage.setItem(STORAGE_KEY_COMPANY, JSON.stringify(companyConfig));
@@ -5522,6 +5944,9 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       const sizeClass = document.getElementById('newBargeSizeClass')?.value || 'standard';
       const cargo = (document.getElementById('newBargeCargo')?.value || 'VAZIA').trim().toUpperCase();
       const color = document.getElementById('newBargeColor')?.value || 'yellow';
+      const fleetModelId = document.getElementById('newBargeFleetModel')?.value || '';
+      const fleetModel = companyFleetModels.find(m => m.id === fleetModelId);
+      if (fleetModel && countFleetModelUsage(fleetModelId) >= Number(fleetModel.quantity || 0)) { showToast('Todas as unidades deste modelo já estão em uso.'); return; }
 
       const w = sizeClass === 'narrow' ? 50 : sizeClass === 'mississippi' ? 76 : 62;
       const h = sizeClass === 'mississippi' ? 148 : 132;
@@ -5530,9 +5955,12 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       const newVessel = {
         id: 'v_' + Date.now(),
         kind: 'barge',
+        fleetModelId: fleetModelId || undefined,
         prefix,
         number,
         cargo,
+        operationType: 'none',
+        operationProgress: 0,
         client: '',
         clientColor: '#dc2626',
         clientFont: 'sans',
@@ -5548,7 +5976,9 @@ window.addEventListener('croqui-admin-auth-changed', event => {
         h
       };
 
+      if (fleetModel) { newVessel.w = Math.max(42, Math.min(90, Math.round(62 * Number(fleetModel.width) / 15))); newVessel.h = Math.max(90, Math.min(190, Math.round(132 * Number(fleetModel.length) / 60))); }
       appState.vessels.push(newVessel);
+      renderCompanyFleetModels();
       renderVessels();
       selectSingleItem(newVessel.id, 'vessel', false);
       saveState();
@@ -5778,6 +6208,12 @@ window.addEventListener('croqui-admin-auth-changed', event => {
     }
 
     function updateInspectorPanels() {
+      // Abrir ao selecionar um objeto e recolher automaticamente quando a seleção for limpa.
+      if (selectedItem || selectedItems.length > 0) {
+        setInspectorPanelOpen(true);
+      } else {
+        setInspectorPanelOpen(false);
+      }
       const hint = document.getElementById('noSelectionHint');
       const multi = document.getElementById('multiInspector');
       const bargeInsp = document.getElementById('bargeInspector');
@@ -5817,6 +6253,9 @@ window.addEventListener('croqui-admin-auth-changed', event => {
           document.getElementById('editBargeClientColor').value = v.clientColor || '#dc2626';
           document.getElementById('editBargeClientFont').value = v.clientFont || 'sans';
           document.getElementById('editBargeAlert').value = v.alert || '';
+          const opSel = document.getElementById('editBargeOperation'); if (opSel) opSel.value = v.operationType || 'none';
+          const opPct = document.getElementById('editBargeProgress'); if (opPct) opPct.value = Math.max(0, Math.min(100, Number(v.operationProgress) || 0));
+          const opPrev = document.getElementById('editBargeProgressPreview'); if (opPrev) opPrev.style.width = `${Math.max(0, Math.min(100, Number(v.operationProgress) || 0))}%`;
           const bBowCol = document.getElementById('editBargeBowColor');
           if (bBowCol) bBowCol.value = v.bowColor || ((v.bow || '').startsWith('BOX_GRAY') ? '#cbd5e1' : '#2563eb');
         } else if (v.kind === 'tug') {
@@ -5873,12 +6312,18 @@ window.addEventListener('croqui-admin-auth-changed', event => {
           document.getElementById('buoyRightY').value = s.rightCableY !== undefined ? s.rightCableY : 31;
         }
         if (isLabel) {
-          document.getElementById('editLabelColor').value = s.textColor || '#dc2626';
+          document.getElementById('editLabelColor').value = ['#dc2626','#0f172a','#2563eb','#15803d','#ffffff'].includes(s.textColor) ? s.textColor : '#dc2626';
+          document.getElementById('editLabelCustomColor').value = s.textColor || '#dc2626';
           document.getElementById('editLabelFont').value = s.fontStyle || 'black';
-          document.getElementById('editLabelBg').value = s.bgColor || 'transparent';
+          document.getElementById('editLabelBg').value = ['transparent','#ffffff','#fef08a','#dbeafe','#0f172a'].includes(s.bgColor) ? (s.bgColor || 'transparent') : 'transparent';
+          document.getElementById('editLabelCustomBg').value = s.bgColor && s.bgColor !== 'transparent' ? s.bgColor : '#ffffff';
           document.getElementById('editLabelBorder').value = s.borderStyle || 'none';
           document.getElementById('editLabelFontSize').value = s.fontSize || 11;
           document.getElementById('labelFontSizeVal').textContent = s.fontSize || 11;
+          document.getElementById('editLabelFamily').value = s.fontFamily || (s.fontStyle === 'mono' ? 'monospace' : 'inherit');
+          document.getElementById('editLabelAlign').value = s.textAlign || 'center';
+          document.getElementById('editLabelBorderWidth').value = s.borderWidth || 2;
+          document.getElementById('labelBorderWidthVal').textContent = s.borderWidth || 2;
         }
         if (isLine) {
           const isHoriz = s.w >= s.h;
@@ -5886,6 +6331,17 @@ window.addEventListener('croqui-admin-auth-changed', event => {
           document.getElementById('editLineLength').value = isHoriz ? s.w : s.h;
         }
       }
+    }
+
+    function updateSelectedBargeOperation() {
+      if (!selectedItem || selectedItem.kind !== 'vessel') return;
+      const v = appState.vessels.find(x => x.id === selectedItem.id);
+      if (!v || v.kind !== 'barge') return;
+      v.operationType = document.getElementById('editBargeOperation')?.value || 'none';
+      v.operationProgress = Math.max(0, Math.min(100, Number(document.getElementById('editBargeProgress')?.value) || 0));
+      const preview = document.getElementById('editBargeProgressPreview');
+      if (preview) preview.style.width = `${v.operationProgress}%`;
+      renderVessels(); highlightSelection(); saveState();
     }
 
     function updateSelectedBarge() {
@@ -6283,16 +6739,41 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       document.addEventListener('pointerup', onUp);
     }
 
+    function applyLabelTextColor(color) {
+      if (!selectedItem || selectedItem.kind !== 'structure') return;
+      const s = appState.structures.find(x => x.id === selectedItem.id);
+      if (!s || s.type !== 'label') return;
+      s.textColor = color || '#dc2626';
+      s.borderColor = s.textColor;
+      updateSelectedLabelStyle();
+    }
+
+    function applyLabelBackgroundColor(color) {
+      if (!selectedItem || selectedItem.kind !== 'structure') return;
+      const s = appState.structures.find(x => x.id === selectedItem.id);
+      if (!s || s.type !== 'label') return;
+      s.bgColor = color || 'transparent';
+      const preset = document.getElementById('editLabelBg');
+      if (preset) preset.value = 'transparent';
+      updateSelectedLabelStyle();
+    }
+
     function updateSelectedLabelStyle() {
       if (!selectedItem || selectedItem.kind !== 'structure') return;
       const s = appState.structures.find(x => x.id === selectedItem.id);
       if (!s || s.type !== 'label') return;
-      s.textColor = document.getElementById('editLabelColor').value;
-      s.fontStyle = document.getElementById('editLabelFont').value;
-      s.bgColor = document.getElementById('editLabelBg').value;
-      s.borderStyle = document.getElementById('editLabelBorder').value;
-      s.fontSize = Number(document.getElementById('editLabelFontSize').value) || 11;
-      document.getElementById('labelFontSizeVal').textContent = s.fontSize;
+      const val = id => document.getElementById(id)?.value;
+      const changedByPreset = document.activeElement?.id === 'editLabelBg';
+      if (changedByPreset) s.bgColor = val('editLabelBg') || 'transparent';
+      s.fontStyle = val('editLabelFont') || s.fontStyle || 'black';
+      s.fontSize = Math.max(9, Math.min(72, Number(val('editLabelFontSize')) || s.fontSize || 11));
+      s.fontFamily = val('editLabelFamily') || s.fontFamily || 'inherit';
+      s.textAlign = val('editLabelAlign') || s.textAlign || 'center';
+      s.borderStyle = val('editLabelBorder') || 'none';
+      s.borderWidth = Math.max(1, Math.min(8, Number(val('editLabelBorderWidth')) || s.borderWidth || 2));
+      s.borderColor = s.textColor || '#dc2626';
+      if (document.getElementById('labelFontSizeVal')) document.getElementById('labelFontSizeVal').textContent = s.fontSize;
+      if (document.getElementById('labelBorderWidthVal')) document.getElementById('labelBorderWidthVal').textContent = s.borderWidth;
       renderStructuresOnCanvas();
       highlightSelection();
       saveState();
@@ -6521,6 +7002,27 @@ window.addEventListener('croqui-admin-auth-changed', event => {
       return { x: snapX, y: snapY };
     }
 
+    function attachFreeRotationHandle(el, obj, kind) {
+      const handle = document.createElement('button');
+      handle.type = 'button'; handle.className = 'free-rotate-handle'; handle.textContent = '↻';
+      handle.title = 'Arraste para girar livremente'; handle.setAttribute('aria-label', 'Girar objeto livremente');
+      handle.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const startAngle = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+        const initial = Number(obj.rotationDeg) || 0;
+        const onMove = mv => {
+          const angle = Math.atan2(mv.clientY - cy, mv.clientX - cx) * 180 / Math.PI;
+          obj.rotationDeg = Math.round(initial + angle - startAngle);
+          el.style.transform = `rotate(${obj.rotationDeg}deg)`;
+        };
+        const onUp = () => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); saveState(); };
+        document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp);
+      });
+      el.appendChild(handle);
+    }
+
     function bindDragEvents(el, obj, kind) {
       el.addEventListener('pointerdown', (e) => {
         if (e.target.closest('.resize-handle') || e.target.closest('.quick-action-btn') || e.target.closest('.buoy-cable-handle')) return;
@@ -6699,7 +7201,8 @@ window.addEventListener('croqui-admin-auth-changed', event => {
               }
             });
             appState.structures.forEach(s => {
-              if (s.visible && s.type !== 'divider' && s.x < mRight && s.x + s.w > mLeft && s.y < mBottom && s.y + s.h > mTop) {
+              const isLockedWatermark = s.type === 'companyLogo' && s.logoMode === 'watermark' && !watermarkEditUnlocked;
+              if (s.visible && !isLockedWatermark && s.type !== 'divider' && s.x < mRight && s.x + s.w > mLeft && s.y < mBottom && s.y + s.h > mTop) {
                 hits.push({ id: s.id, kind: 'structure' });
               }
             });
@@ -7167,22 +7670,24 @@ window.addEventListener('croqui-admin-auth-changed', event => {
           if (bStyle !== 'none') {
             ctx.save();
             if (bStyle === 'dashed') ctx.setLineDash([5, 3]);
-            ctx.strokeStyle = tColor;
-            ctx.lineWidth = 2;
+            else if (bStyle === 'dotted') ctx.setLineDash([1, 3]);
+            ctx.strokeStyle = s.borderColor || tColor;
+            ctx.lineWidth = Math.max(1, Math.min(8, Number(s.borderWidth) || 2));
             ctx.strokeRect(s.x, s.y, s.w, s.h);
             ctx.restore();
           }
           ctx.fillStyle = tColor;
           const weight = fStyle === 'normal' ? '600' : '900';
           const italic = fStyle === 'italic' ? 'italic ' : '';
-          const fam = fStyle === 'mono' ? 'monospace' : 'Inter, Arial, sans-serif';
+          const fam = s.fontFamily || (fStyle === 'mono' ? 'monospace' : 'Inter, Arial, sans-serif');
           ctx.font = `${italic}${weight} ${fSize}px ${fam}`;
-          ctx.textAlign = 'center';
+          ctx.textAlign = ['left','right','center'].includes(s.textAlign) ? s.textAlign : 'center';
           ctx.textBaseline = 'middle';
           const lines = (s.title || '').toUpperCase().split('\n');
           const lineH = fSize + 3;
           const startY = s.y + s.h / 2 - ((lines.length - 1) * lineH) / 2;
-          lines.forEach((ln, idx) => ctx.fillText(ln, s.x + s.w / 2, startY + idx * lineH));
+          const textX = ctx.textAlign === 'left' ? s.x + 5 : ctx.textAlign === 'right' ? s.x + s.w - 5 : s.x + s.w / 2;
+          lines.forEach((ln, idx) => ctx.fillText(ln, textX, startY + idx * lineH, Math.max(10, s.w - 10)));
         }
       });
 
